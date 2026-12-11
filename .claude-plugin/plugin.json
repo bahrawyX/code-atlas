@@ -1,0 +1,10 @@
+{
+  "name": "code-atlas",
+  "version": "1.0.0",
+  "description": "Reads a web app's codebase and builds an interactive, animated explainer site (React, shadcn/ui, Framer Motion) mapping every file to the screens, features, data flows and full lifecycle it powers. Use when someone wants to understand, present, document or onboard onto a codebase, asks \"which file does what\", \"explain my code\", \"map my app\", \"code walkthrough\", or needs to present an app they (or an AI) built.",
+  "author": {
+    "name": "Abdelrahman el-bahrawy"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/bahrawyX/code-atlas"
+}

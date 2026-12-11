@@ -1,0 +1,4896 @@
+{
+ "version": 1,
+ "meta": {
+  "name": "Subscription Payments Starter",
+  "tagline": "A SaaS starter where people sign up, pick a plan and pay — built on Next.js, Supabase and Stripe.",
+  "summary": "Visitors land on a **pricing page**, create an account, and subscribe through **Stripe Checkout**. Signed-in users manage their plan in Stripe's billing portal and edit their name and email on the **account page**.\n\nStripe holds the truth about products, prices and subscriptions; a **webhook** keeps a copy in the Supabase database, so pages can read plans and subscription status quickly and securely.",
+  "audience": "",
+  "howToRun": [
+   {
+    "label": "Install dependencies",
+    "command": "pnpm install"
+   },
+   {
+    "label": "Start local Supabase",
+    "command": "pnpm supabase:start"
+   },
+   {
+    "label": "Forward Stripe webhooks to localhost",
+    "command": "pnpm stripe:listen"
+   },
+   {
+    "label": "Run the dev server",
+    "command": "pnpm dev"
+   }
+  ],
+  "architecture": "It's a single **Next.js App Router** app. Pages are mostly **Server Components** that read straight from Supabase; interactive parts (pricing toggle, forms) are small **Client Components**. Writes go through **server actions** (`'use server'` functions) instead of a hand-written API — the only real API route is the Stripe webhook. **Middleware** refreshes the login cookie on every request.",
+  "repoName": "sample-app",
+  "generatedAt": "2026-12-08T16:10:15+00:00",
+  "stats": {
+   "files": 71,
+   "loc": 4532,
+   "byKind": {
+    "component": 30,
+    "config": 6,
+    "style": 5,
+    "util": 5,
+    "page": 4,
+    "server": 4,
+    "api-route": 3,
+    "schema": 3,
+    "env": 2,
+    "middleware": 2,
+    "server-action": 2,
+    "doc": 1,
+    "layout": 1,
+    "hook": 1,
+    "module": 1,
+    "types-config": 1
+   },
+   "byLayer": {
+    "ui": 40,
+    "server": 11,
+    "infra": 9,
+    "shared": 7,
+    "data": 3,
+    "state": 1
+   },
+   "byLang": {
+    "typescript": 54,
+    "css": 5,
+    "json": 3,
+    "sql": 3,
+    "env": 2,
+    "javascript": 2,
+    "markdown": 1,
+    "toml": 1
+   }
+  },
+  "stack": [
+   {
+    "name": "shadcn/ui · Radix",
+    "category": "ui-kit",
+    "packages": [
+     "@radix-ui/react-toast"
+    ],
+    "role": "Accessible toast primitives"
+   },
+   {
+    "name": "Stripe",
+    "category": "payments",
+    "packages": [
+     "@stripe/stripe-js",
+     "stripe"
+    ],
+    "role": "Checkout, subscriptions and the billing portal"
+   },
+   {
+    "name": "Supabase",
+    "category": "backend-service",
+    "packages": [
+     "@supabase/supabase-js"
+    ],
+    "role": "Postgres database and user authentication"
+   },
+   {
+    "name": "Lucide icons",
+    "category": "icons",
+    "packages": [
+     "lucide-react"
+    ],
+    "role": "Icons"
+   },
+   {
+    "name": "Next.js",
+    "category": "framework",
+    "packages": [
+     "next"
+    ],
+    "role": "Routing, server rendering, server actions and the webhook endpoint"
+   },
+   {
+    "name": "React",
+    "category": "ui",
+    "packages": [
+     "react"
+    ],
+    "role": "UI components"
+   },
+   {
+    "name": "Tailwind CSS",
+    "category": "styling",
+    "packages": [
+     "tailwindcss"
+    ],
+    "role": "Styling"
+   },
+   {
+    "name": "TypeScript",
+    "category": "language",
+    "packages": [
+     "typescript"
+    ],
+    "role": "Types across the app, including generated database types"
+   }
+  ],
+  "scripts": {
+   "dev": "next dev --turbo",
+   "build": "next build",
+   "start": "next start",
+   "lint": "next lint",
+   "prettier-fix": "prettier --write .",
+   "stripe:login": "stripe login",
+   "stripe:listen": "stripe listen --forward-to=localhost:3000/api/webhooks",
+   "stripe:fixtures": "stripe fixtures fixtures/stripe-fixtures.json",
+   "supabase:start": "npx supabase start",
+   "supabase:stop": "npx supabase stop",
+   "supabase:status": "npx supabase status",
+   "supabase:restart": "npm run supabase:stop && npm run supabase:start",
+   "supabase:reset": "npx supabase db reset",
+   "supabase:link": "npx supabase link",
+   "supabase:generate-types": "npx supabase gen types typescript --local --schema public > types_db.ts",
+   "supabase:generate-migration": "npx supabase db diff | npx supabase migration new",
+   "supabase:generate-seed": "npx supabase db dump --data-only -f supabase/seed.sql",
+   "supabase:push": "npx supabase db push",
+   "supabase:pull": "npx supabase db pull"
+  }
+ },
+ "layers": [
+  {
+   "id": "ui",
+   "name": "Interface",
+   "description": "Pages, layouts, components and styles — everything the user sees.",
+   "color": "#60a5fa",
+   "count": 40,
+   "loc": 1732
+  },
+  {
+   "id": "state",
+   "name": "Client logic",
+   "description": "Hooks, stores, context and client services that hold state and talk to the backend.",
+   "color": "#a78bfa",
+   "count": 4,
+   "loc": 221
+  },
+  {
+   "id": "shared",
+   "name": "Shared",
+   "description": "Utilities, types and constants used on both sides.",
+   "color": "#94a3b8",
+   "count": 3,
+   "loc": 161
+  },
+  {
+   "id": "server",
+   "name": "Server",
+   "description": "API routes, server actions, middleware and backend handlers.",
+   "color": "#34d399",
+   "count": 9,
+   "loc": 764
+  },
+  {
+   "id": "data",
+   "name": "Data",
+   "description": "Database schema, models, migrations and data-access code.",
+   "color": "#fbbf24",
+   "count": 6,
+   "loc": 1197
+  },
+  {
+   "id": "infra",
+   "name": "Infrastructure",
+   "description": "Config, build tooling, CI, deployment and docs.",
+   "color": "#f472b6",
+   "count": 9,
+   "loc": 457
+  },
+  {
+   "id": "test",
+   "name": "Tests",
+   "description": "Automated tests that check the app keeps working.",
+   "color": "#fb923c",
+   "count": 0,
+   "loc": 0
+  }
+ ],
+ "files": [
+  {
+   "path": ".env.example",
+   "name": ".env.example",
+   "dir": "",
+   "lang": "env",
+   "loc": 3,
+   "kind": "env",
+   "layer": "infra",
+   "summary": "Template listing the variables needed for the Vercel deploy button; copy it to set up secrets.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [
+    "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID",
+    "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI",
+    "SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": ".env.local.example",
+   "name": ".env.local.example",
+   "dir": "",
+   "lang": "env",
+   "loc": 9,
+   "kind": "env",
+   "layer": "infra",
+   "summary": "Template for local development secrets: Supabase URL/keys and Stripe keys.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_SITE_URL",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "configuration-is-loaded"
+   ],
+   "documented": true
+  },
+  {
+   "path": "README.md",
+   "name": "README.md",
+   "dir": "",
+   "lang": "markdown",
+   "loc": 156,
+   "kind": "doc",
+   "layer": "infra",
+   "summary": "Setup guide: deploying with Vercel, connecting Supabase and Stripe, and running locally.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "build-and-deploy"
+   ],
+   "documented": true
+  },
+  {
+   "path": "app/account/page.tsx",
+   "name": "page.tsx",
+   "dir": "app/account",
+   "lang": "typescript",
+   "loc": 40,
+   "kind": "page",
+   "layer": "ui",
+   "summary": "The /account page: redirects signed-out visitors to /signin, otherwise shows the subscription card, name form and email form.",
+   "details": "Runs on the server. It loads the auth user, the `users` row (for the full name) and the active subscription in parallel, then passes each piece to its own form component.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Account",
+     "kind": "function",
+     "default": true,
+     "description": "Server-rendered account page"
+    }
+   ],
+   "imports": [
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "components/ui/AccountForms/EmailForm.tsx",
+    "components/ui/AccountForms/NameForm.tsx",
+    "utils/supabase/queries.ts",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next"
+   ],
+   "routes": [
+    {
+     "path": "/account",
+     "type": "page",
+     "methods": [],
+     "source": "filesystem"
+    }
+   ],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "account"
+   ],
+   "features": [
+    "billing"
+   ],
+   "flows": [],
+   "lifecycle": [
+    "the-page-fetches-its-data-on-the-server"
+   ],
+   "snippet": {
+    "start": 12,
+    "end": 43,
+    "code": "export default async function Account() {\n  const supabase = createClient();\n  const [user, userDetails, subscription] = await Promise.all([\n    getUser(supabase),\n    getUserDetails(supabase),\n    getSubscription(supabase)\n  ]);\n\n  if (!user) {\n    return redirect('/signin');\n  }\n\n  return (\n    <section className=\"mb-32 bg-black\">\n      <div className=\"max-w-6xl px-4 py-8 mx-auto sm:px-6 sm:pt-24 lg:px-8\">\n        <div className=\"sm:align-center sm:flex sm:flex-col\">\n          <h1 className=\"text-4xl font-extrabold text-white sm:text-center sm:text-6xl\">\n            Account\n          </h1>\n          <p className=\"max-w-2xl m-auto mt-5 text-xl text-zinc-200 sm:text-center sm:text-2xl\">\n            We partnered with Stripe for a simplified billing.\n          </p>\n        </div>\n      </div>\n      <div className=\"p-4\">\n        <CustomerPortalForm subscription={subscription} />\n        <NameForm userName={userDetails?.full_name ?? ''} />\n        <EmailForm userEmail={user.email} />\n      </div>\n    </section>\n  );\n}",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "app/api/webhooks/route.ts",
+   "name": "route.ts",
+   "dir": "app/api/webhooks",
+   "lang": "typescript",
+   "loc": 92,
+   "kind": "api-route",
+   "layer": "server",
+   "summary": "The Stripe webhook endpoint (POST /api/webhooks): verifies Stripe's signature and mirrors product, price and subscription changes into Supabase.",
+   "details": "Stripe calls this URL whenever something changes on its side — a product is edited, a checkout finishes, a subscription renews or is cancelled. The handler checks the `stripe-signature` header with `STRIPE_WEBHOOK_SECRET` so nobody else can fake events, then routes each event type to a helper in `utils/supabase/admin.ts`.\n\nThis is why the app's database always matches Stripe: **Stripe is the source of truth, this route keeps the copy in sync.**",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "POST",
+     "kind": "function",
+     "description": "Receives and processes Stripe webhook events"
+    }
+   ],
+   "imports": [
+    "utils/stripe/config.ts",
+    "utils/supabase/admin.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "stripe"
+   ],
+   "routes": [
+    {
+     "path": "/api/webhooks",
+     "type": "api",
+     "methods": [
+      "POST"
+     ],
+     "source": "filesystem"
+    }
+   ],
+   "env": [
+    "STRIPE_WEBHOOK_SECRET"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "pricing",
+    "checkout",
+    "billing"
+   ],
+   "flows": [
+    "subscribe",
+    "stripe-sync",
+    "billing-portal"
+   ],
+   "lifecycle": [
+    "webhooks-write-results-back"
+   ],
+   "snippet": {
+    "start": 24,
+    "end": 39,
+    "code": "export async function POST(req: Request) {\n  const body = await req.text();\n  const sig = req.headers.get('stripe-signature') as string;\n  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;\n  let event: Stripe.Event;\n\n  try {\n    if (!sig || !webhookSecret)\n      return new Response('Webhook secret not found.', { status: 400 });\n    event = stripe.webhooks.constructEvent(body, sig, webhookSecret);\n    console.log(`🔔  Webhook received: ${event.type}`);\n  } catch (err: any) {\n    console.log(`❌ Error message: ${err.message}`);\n    return new Response(`Webhook Error: ${err.message}`, { status: 400 });\n  }\n",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "app/auth/callback/route.ts",
+   "name": "route.ts",
+   "dir": "app/auth/callback",
+   "lang": "typescript",
+   "loc": 31,
+   "kind": "api-route",
+   "layer": "server",
+   "summary": "GET /auth/callback: the landing URL after email links and GitHub sign-in; swaps the one-time code for a logged-in session cookie.",
+   "details": "Supabase sends users here with a `?code=` parameter. `exchangeCodeForSession` turns it into a session stored in cookies, then the user is redirected to /account with a success toast (or back to /signin with an error toast).",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "GET",
+     "kind": "function",
+     "description": "Exchanges the auth code for a session"
+    }
+   ],
+   "imports": [
+    "utils/helpers.ts",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next"
+   ],
+   "routes": [
+    {
+     "path": "/auth/callback",
+     "type": "api",
+     "methods": [
+      "GET"
+     ],
+     "source": "filesystem"
+    }
+   ],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "auth"
+   ],
+   "flows": [
+    "oauth"
+   ],
+   "lifecycle": [],
+   "snippet": {
+    "start": 6,
+    "end": 26,
+    "code": "export async function GET(request: NextRequest) {\n  // The `/auth/callback` route is required for the server-side auth flow implemented\n  // by the `@supabase/ssr` package. It exchanges an auth code for the user's session.\n  const requestUrl = new URL(request.url);\n  const code = requestUrl.searchParams.get('code');\n\n  if (code) {\n    const supabase = createClient();\n\n    const { error } = await supabase.auth.exchangeCodeForSession(code);\n\n    if (error) {\n      return NextResponse.redirect(\n        getErrorRedirect(\n          `${requestUrl.origin}/signin`,\n          error.name,\n          \"Sorry, we weren't able to log you in. Please try again.\"\n        )\n      );\n    }\n  }",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "app/auth/reset_password/route.ts",
+   "name": "route.ts",
+   "dir": "app/auth/reset_password",
+   "lang": "typescript",
+   "loc": 31,
+   "kind": "api-route",
+   "layer": "server",
+   "summary": "GET /auth/reset_password: landing URL from the password-reset email; creates the session and sends the user to the update-password form.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "GET",
+     "kind": "function",
+     "description": "Exchanges the reset code and redirects to /signin/update_password"
+    }
+   ],
+   "imports": [
+    "utils/helpers.ts",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next"
+   ],
+   "routes": [
+    {
+     "path": "/auth/reset_password",
+     "type": "api",
+     "methods": [
+      "GET"
+     ],
+     "source": "filesystem"
+    }
+   ],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "app/layout.tsx",
+   "name": "layout.tsx",
+   "dir": "app",
+   "lang": "typescript",
+   "loc": 37,
+   "kind": "layout",
+   "layer": "ui",
+   "summary": "The root layout wrapped around every page: loads global CSS, renders the Navbar above and the Footer below each page, and mounts the toast notifier.",
+   "details": "Next.js renders this once per request around whatever page matches the URL. It also sets the site title, description and Open Graph tags through the exported `metadata` object.\n\nThe `<Toaster />` is wrapped in `Suspense` because it reads URL search params — that's how server actions pass success/error messages back to the UI.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "RootLayout",
+     "kind": "function",
+     "default": true,
+     "description": "Wraps every page with Navbar, Footer and the Toaster"
+    },
+    {
+     "name": "metadata",
+     "kind": "const",
+     "description": "Site title, description and social-share tags"
+    }
+   ],
+   "imports": [
+    "components/ui/Footer/index.ts",
+    "components/ui/Navbar/index.ts",
+    "components/ui/Toasts/toaster.tsx",
+    "utils/helpers.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next",
+    "react",
+    "styles"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "notifications"
+   ],
+   "flows": [],
+   "lifecycle": [
+    "the-root-layout-renders"
+   ],
+   "snippet": {
+    "start": 22,
+    "end": 39,
+    "code": "export default async function RootLayout({ children }: PropsWithChildren) {\n  return (\n    <html lang=\"en\">\n      <body className=\"bg-black\">\n        <Navbar />\n        <main\n          id=\"skip\"\n          className=\"min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)]\"\n        >\n          {children}\n        </main>\n        <Footer />\n        <Suspense>\n          <Toaster />\n        </Suspense>\n      </body>\n    </html>\n  );",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "app/page.tsx",
+   "name": "page.tsx",
+   "dir": "app",
+   "lang": "typescript",
+   "loc": 22,
+   "kind": "page",
+   "layer": "ui",
+   "summary": "The home page (/): fetches the user, active products with prices, and the current subscription on the server, then hands them to the Pricing component.",
+   "details": "This is a **Server Component** — it runs on the server, so it can query Supabase directly. The three queries run in parallel with `Promise.all`. No UI lives here; it only gathers data.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "PricingPage",
+     "kind": "function",
+     "default": true,
+     "description": "Loads pricing data and renders <Pricing />"
+    }
+   ],
+   "imports": [
+    "components/ui/Pricing/Pricing.tsx",
+    "utils/supabase/queries.ts",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [],
+   "packages": [],
+   "routes": [
+    {
+     "path": "/",
+     "type": "page",
+     "methods": [],
+     "source": "filesystem"
+    }
+   ],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [
+    "pricing"
+   ],
+   "flows": [],
+   "lifecycle": [
+    "the-page-fetches-its-data-on-the-server"
+   ],
+   "snippet": {
+    "start": 9,
+    "end": 24,
+    "code": "export default async function PricingPage() {\n  const supabase = createClient();\n  const [user, products, subscription] = await Promise.all([\n    getUser(supabase),\n    getProducts(supabase),\n    getSubscription(supabase)\n  ]);\n\n  return (\n    <Pricing\n      user={user}\n      products={products ?? []}\n      subscription={subscription}\n    />\n  );\n}",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "app/signin/[id]/page.tsx",
+   "name": "page.tsx",
+   "dir": "app/signin/[id]",
+   "lang": "typescript",
+   "loc": 105,
+   "kind": "page",
+   "layer": "ui",
+   "summary": "The auth screen for every mode (/signin/password_signin, /email_signin, /signup, /forgot_password, /update_password) — picks which form to show from the URL.",
+   "details": "The `[id]` folder name makes the last URL segment a parameter. The page validates it against the allowed view types from `settings.ts`, bounces already-signed-in users to `/`, and then renders exactly one form inside a Card, plus the GitHub OAuth button where allowed.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "SignIn",
+     "kind": "function",
+     "default": true,
+     "description": "Renders the right auth form for the current view"
+    }
+   ],
+   "imports": [
+    "components/icons/Logo.tsx",
+    "components/ui/AuthForms/EmailSignIn.tsx",
+    "components/ui/AuthForms/ForgotPassword.tsx",
+    "components/ui/AuthForms/OauthSignIn.tsx",
+    "components/ui/AuthForms/PasswordSignIn.tsx",
+    "components/ui/AuthForms/Separator.tsx",
+    "components/ui/AuthForms/Signup.tsx",
+    "components/ui/AuthForms/UpdatePassword.tsx",
+    "components/ui/Card/index.ts",
+    "utils/auth-helpers/settings.ts",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next"
+   ],
+   "routes": [
+    {
+     "path": "/signin/:id",
+     "type": "page",
+     "methods": [],
+     "source": "filesystem"
+    }
+   ],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "snippet": {
+    "start": 44,
+    "end": 56,
+    "code": "  // Check if the user is already logged in and redirect to the account page if so\n  const supabase = createClient();\n\n  const {\n    data: { user }\n  } = await supabase.auth.getUser();\n\n  if (user && viewProp !== 'update_password') {\n    return redirect('/');\n  } else if (!user && viewProp === 'update_password') {\n    return redirect('/signin');\n  }\n",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "app/signin/page.tsx",
+   "name": "page.tsx",
+   "dir": "app/signin",
+   "lang": "typescript",
+   "loc": 9,
+   "kind": "page",
+   "layer": "ui",
+   "summary": "The bare /signin URL: reads the remembered sign-in method from a cookie and redirects to /signin/<method>.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "SignIn",
+     "kind": "function",
+     "default": true,
+     "description": "Redirects to the preferred sign-in view"
+    }
+   ],
+   "imports": [
+    "utils/auth-helpers/settings.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next"
+   ],
+   "routes": [
+    {
+     "path": "/signin",
+     "type": "page",
+     "methods": [],
+     "source": "filesystem"
+    }
+   ],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components.json",
+   "name": "components.json",
+   "dir": "",
+   "lang": "json",
+   "loc": 16,
+   "kind": "config",
+   "layer": "infra",
+   "summary": "shadcn/ui config file telling its CLI where components and styles live.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/icons/GitHub.tsx",
+   "name": "GitHub.tsx",
+   "dir": "components/icons",
+   "lang": "typescript",
+   "loc": 20,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "GitHub logo SVG used on the OAuth sign-in button.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "GitHub",
+     "kind": "binding",
+     "default": true
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Footer/Footer.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/icons/Logo.tsx",
+   "name": "Logo.tsx",
+   "dir": "components/icons",
+   "lang": "typescript",
+   "loc": 19,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The app's logo SVG, shown in the navbar, sign-in page and footer.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Logo",
+     "kind": "binding",
+     "default": true
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "app/signin/[id]/page.tsx",
+    "components/ui/Footer/Footer.tsx",
+    "components/ui/Navbar/Navlinks.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing",
+    "signin"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AccountForms/CustomerPortalForm.tsx",
+   "name": "CustomerPortalForm.tsx",
+   "dir": "components/ui/AccountForms",
+   "lang": "typescript",
+   "loc": 69,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The 'Your Plan' card on /account: shows the current plan and price, and opens Stripe's billing portal to change or cancel it.",
+   "details": "Clicking **Open customer portal** calls the `createStripePortal` server action, which returns a Stripe-hosted URL; the browser is then sent there. If there's no subscription it links back to the pricing page.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "CustomerPortalForm",
+     "kind": "function",
+     "default": true,
+     "description": "Plan summary + billing-portal button"
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "components/ui/Card/index.ts",
+    "types_db.ts",
+    "utils/stripe/server.ts"
+   ],
+   "importedBy": [
+    "app/account/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "account"
+   ],
+   "features": [
+    "billing"
+   ],
+   "flows": [
+    "billing-portal"
+   ],
+   "lifecycle": [],
+   "snippet": {
+    "start": 39,
+    "end": 46,
+    "code": "\n  const handleStripePortalRequest = async () => {\n    setIsSubmitting(true);\n    const redirectUrl = await createStripePortal(currentPath);\n    setIsSubmitting(false);\n    return router.push(redirectUrl);\n  };\n",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "components/ui/AccountForms/EmailForm.tsx",
+   "name": "EmailForm.tsx",
+   "dir": "components/ui/AccountForms",
+   "lang": "typescript",
+   "loc": 60,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The 'Your Email' card on /account: lets the user change their email via the updateEmail server action.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "EmailForm",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "components/ui/Card/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/account/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "account"
+   ],
+   "features": [
+    "profile"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AccountForms/NameForm.tsx",
+   "name": "NameForm.tsx",
+   "dir": "components/ui/AccountForms",
+   "lang": "typescript",
+   "loc": 54,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The 'Your Name' card on /account: saves a new display name through the updateName server action.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "NameForm",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "components/ui/Card/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/account/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "account"
+   ],
+   "features": [
+    "profile"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/EmailSignIn.tsx",
+   "name": "EmailSignIn.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 74,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Magic-link form: user types an email and receives a sign-in link instead of using a password.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "EmailSignIn",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/ForgotPassword.tsx",
+   "name": "ForgotPassword.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 77,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Form that asks for an email and sends a password-reset link.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "ForgotPassword",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/OauthSignIn.tsx",
+   "name": "OauthSignIn.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 49,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "'Sign in with GitHub' button; starts the OAuth redirect in the browser.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "OauthSignIn",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "utils/auth-helpers/client.ts"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [
+    "@supabase/supabase-js",
+    "lucide-react",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [
+    "oauth"
+   ],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/PasswordSignIn.tsx",
+   "name": "PasswordSignIn.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 83,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Email + password sign-in form, the default auth view; submits to the signInWithPassword server action.",
+   "details": "Like every auth form, it calls `handleRequest(e, signInWithPassword, router)`: the server action does the work and returns a URL, and `handleRequest` navigates there.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "PasswordSignIn",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [
+    "password-signin"
+   ],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/Separator.tsx",
+   "name": "Separator.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 16,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The 'Third-party sign-in' divider line between the email forms and the GitHub button.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Separator",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/Signup.tsx",
+   "name": "Signup.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 77,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Create-account form (email + password) that calls the signUp server action.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "SignUp",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/AuthForms/UpdatePassword.tsx",
+   "name": "UpdatePassword.tsx",
+   "dir": "components/ui/AuthForms",
+   "lang": "typescript",
+   "loc": 60,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Form for choosing a new password after following a reset link.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "UpdatePassword",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Button/Button.module.css",
+   "name": "Button.module.css",
+   "dir": "components/ui/Button",
+   "lang": "css",
+   "loc": 26,
+   "kind": "style",
+   "layer": "ui",
+   "summary": "Scoped styles for the shared Button (sizes, loading state).",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Button/Button.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Button/Button.tsx",
+   "name": "Button.tsx",
+   "dir": "components/ui/Button",
+   "lang": "typescript",
+   "loc": 60,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The shared Button with variants and a built-in loading spinner; used by every form and pricing card.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Button",
+     "kind": "binding",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Button/Button.module.css",
+    "components/ui/LoadingDots/index.ts"
+   ],
+   "importedBy": [
+    "components/ui/Button/index.ts"
+   ],
+   "packages": [
+    "classnames",
+    "react",
+    "react-merge-refs"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Button/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/Button",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports Button so it can be imported from the folder path.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/Button/Button.tsx"
+   ],
+   "importedBy": [
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "components/ui/AccountForms/EmailForm.tsx",
+    "components/ui/AccountForms/NameForm.tsx",
+    "components/ui/AuthForms/EmailSignIn.tsx",
+    "components/ui/AuthForms/ForgotPassword.tsx",
+    "components/ui/AuthForms/OauthSignIn.tsx",
+    "components/ui/AuthForms/PasswordSignIn.tsx",
+    "components/ui/AuthForms/Signup.tsx",
+    "components/ui/AuthForms/UpdatePassword.tsx",
+    "components/ui/Pricing/Pricing.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Card/Card.tsx",
+   "name": "Card.tsx",
+   "dir": "components/ui/Card",
+   "lang": "typescript",
+   "loc": 23,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Bordered card with a title, description and footer slot; frames the auth forms and account sections.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Card",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Card/index.ts"
+   ],
+   "packages": [
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin",
+    "account"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Card/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/Card",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports Card from its folder.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/Card/Card.tsx"
+   ],
+   "importedBy": [
+    "app/signin/[id]/page.tsx",
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "components/ui/AccountForms/EmailForm.tsx",
+    "components/ui/AccountForms/NameForm.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Footer/Footer.tsx",
+   "name": "Footer.tsx",
+   "dir": "components/ui/Footer",
+   "lang": "typescript",
+   "loc": 110,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The site footer with logo and link columns, shown on every page via the root layout.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Footer",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/icons/GitHub.tsx",
+    "components/icons/Logo.tsx"
+   ],
+   "importedBy": [
+    "components/ui/Footer/index.ts"
+   ],
+   "packages": [
+    "next"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "the-root-layout-renders"
+   ],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Footer/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/Footer",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports Footer from its folder.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/Footer/Footer.tsx"
+   ],
+   "importedBy": [
+    "app/layout.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Input/Input.module.css",
+   "name": "Input.module.css",
+   "dir": "components/ui/Input",
+   "lang": "css",
+   "loc": 6,
+   "kind": "style",
+   "layer": "ui",
+   "summary": "Scoped styles for the shared text input.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Input/Input.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Input/Input.tsx",
+   "name": "Input.tsx",
+   "dir": "components/ui/Input",
+   "lang": "typescript",
+   "loc": 31,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Styled text input component.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Input",
+     "kind": "binding",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Input/Input.module.css"
+   ],
+   "importedBy": [
+    "components/ui/Input/index.ts"
+   ],
+   "packages": [
+    "classnames",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Input/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/Input",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports Input from its folder.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/Input/Input.tsx"
+   ],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/LoadingDots/LoadingDots.module.css",
+   "name": "LoadingDots.module.css",
+   "dir": "components/ui/LoadingDots",
+   "lang": "css",
+   "loc": 28,
+   "kind": "style",
+   "layer": "ui",
+   "summary": "Keyframe animation for the three bouncing loading dots.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [
+    "components/ui/LoadingDots/LoadingDots.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/LoadingDots/LoadingDots.tsx",
+   "name": "LoadingDots.tsx",
+   "dir": "components/ui/LoadingDots",
+   "lang": "typescript",
+   "loc": 11,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Three animated dots shown inside a Button while it's loading.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "LoadingDots",
+     "kind": "binding",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/LoadingDots/LoadingDots.module.css"
+   ],
+   "importedBy": [
+    "components/ui/LoadingDots/index.ts"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/LoadingDots/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/LoadingDots",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports LoadingDots from its folder.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/LoadingDots/LoadingDots.tsx"
+   ],
+   "importedBy": [
+    "components/ui/Button/Button.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/LogoCloud/LogoCloud.tsx",
+   "name": "LogoCloud.tsx",
+   "dir": "components/ui/LogoCloud",
+   "lang": "typescript",
+   "loc": 56,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The 'Brought to you by' strip of partner logos (Next.js, Vercel, Stripe, Supabase, GitHub) under the pricing cards.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "LogoCloud",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "components/ui/LogoCloud/index.ts"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [
+    "pricing"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/LogoCloud/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/LogoCloud",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports LogoCloud from its folder.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/LogoCloud/LogoCloud.tsx"
+   ],
+   "importedBy": [
+    "components/ui/Pricing/Pricing.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Navbar/Navbar.module.css",
+   "name": "Navbar.module.css",
+   "dir": "components/ui/Navbar",
+   "lang": "css",
+   "loc": 15,
+   "kind": "style",
+   "layer": "ui",
+   "summary": "Scoped styles for the navbar and its links.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Navbar/Navbar.tsx",
+    "components/ui/Navbar/Navlinks.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Navbar/Navbar.tsx",
+   "name": "Navbar.tsx",
+   "dir": "components/ui/Navbar",
+   "lang": "typescript",
+   "loc": 19,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Server-side navbar wrapper: looks up the signed-in user and passes it to Navlinks.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Navbar",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/ui/Navbar/Navbar.module.css",
+    "components/ui/Navbar/Navlinks.tsx",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [
+    "components/ui/Navbar/index.ts"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing",
+    "signin",
+    "account"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "the-root-layout-renders"
+   ],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Navbar/Navlinks.tsx",
+   "name": "Navlinks.tsx",
+   "dir": "components/ui/Navbar",
+   "lang": "typescript",
+   "loc": 47,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The links in the top bar — Pricing, Account (only when signed in) and Sign in / Sign out.",
+   "details": "Sign out is a tiny form that submits to the `SignOut` server action through `handleRequest`, so it works the same way as every other auth form.",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Navlinks",
+     "kind": "function",
+     "default": true
+    }
+   ],
+   "imports": [
+    "components/icons/Logo.tsx",
+    "components/ui/Navbar/Navbar.module.css",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts",
+    "utils/auth-helpers/settings.ts"
+   ],
+   "importedBy": [
+    "components/ui/Navbar/Navbar.tsx"
+   ],
+   "packages": [
+    "next"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "pricing",
+    "signin",
+    "account"
+   ],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Navbar/index.ts",
+   "name": "index.ts",
+   "dir": "components/ui/Navbar",
+   "lang": "typescript",
+   "loc": 1,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Re-exports Navbar from its folder.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [
+    "components/ui/Navbar/Navbar.tsx"
+   ],
+   "importedBy": [
+    "app/layout.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Pricing/Pricing.tsx",
+   "name": "Pricing.tsx",
+   "dir": "components/ui/Pricing",
+   "lang": "typescript",
+   "loc": 191,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The whole pricing page UI: monthly/yearly toggle, one card per product, and the Subscribe button that starts Stripe Checkout.",
+   "details": "A **Client Component** (it needs clicks and state). `handleStripeCheckout` sends signed-out users to /signin/signup; otherwise it calls the `checkoutWithStripe` server action, gets a session id back, loads Stripe.js and redirects to Stripe's hosted checkout page.\n\nIf no products exist yet, it shows a hint to create them in the Stripe dashboard.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Pricing",
+     "kind": "function",
+     "default": true,
+     "description": "Pricing table with billing-interval toggle and checkout buttons"
+    }
+   ],
+   "imports": [
+    "components/ui/Button/index.ts",
+    "components/ui/LogoCloud/index.ts",
+    "types_db.ts",
+    "utils/helpers.ts",
+    "utils/stripe/client.ts",
+    "utils/stripe/server.ts"
+   ],
+   "importedBy": [
+    "app/page.tsx"
+   ],
+   "packages": [
+    "@supabase/supabase-js",
+    "classnames",
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [
+    "pricing",
+    "checkout"
+   ],
+   "flows": [
+    "subscribe"
+   ],
+   "lifecycle": [
+    "interactive-parts-wake-up"
+   ],
+   "snippet": {
+    "start": 50,
+    "end": 80,
+    "code": "    setPriceIdLoading(price.id);\n\n    if (!user) {\n      setPriceIdLoading(undefined);\n      return router.push('/signin/signup');\n    }\n\n    const { errorRedirect, sessionId } = await checkoutWithStripe(\n      price,\n      currentPath\n    );\n\n    if (errorRedirect) {\n      setPriceIdLoading(undefined);\n      return router.push(errorRedirect);\n    }\n\n    if (!sessionId) {\n      setPriceIdLoading(undefined);\n      return router.push(\n        getErrorRedirect(\n          currentPath,\n          'An unknown error occurred.',\n          'Please try again later or contact a system administrator.'\n        )\n      );\n    }\n\n    const stripe = await getStripe();\n    stripe?.redirectToCheckout({ sessionId });\n",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "components/ui/Toasts/toast.tsx",
+   "name": "toast.tsx",
+   "dir": "components/ui/Toasts",
+   "lang": "typescript",
+   "loc": 116,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "The visual toast (pop-up message) components built on Radix Toast, in shadcn/ui style.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "ToastProvider",
+     "kind": "binding"
+    },
+    {
+     "name": "ToastViewport",
+     "kind": "binding"
+    },
+    {
+     "name": "Toast",
+     "kind": "binding"
+    },
+    {
+     "name": "ToastTitle",
+     "kind": "binding"
+    },
+    {
+     "name": "ToastDescription",
+     "kind": "binding"
+    },
+    {
+     "name": "ToastClose",
+     "kind": "binding"
+    },
+    {
+     "name": "ToastAction",
+     "kind": "binding"
+    }
+   ],
+   "imports": [
+    "utils/cn.ts"
+   ],
+   "importedBy": [
+    "components/ui/Toasts/toaster.tsx",
+    "components/ui/Toasts/use-toast.ts"
+   ],
+   "packages": [
+    "@radix-ui/react-toast",
+    "class-variance-authority",
+    "lucide-react",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "notifications"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Toasts/toaster.tsx",
+   "name": "toaster.tsx",
+   "dir": "components/ui/Toasts",
+   "lang": "typescript",
+   "loc": 65,
+   "kind": "component",
+   "layer": "ui",
+   "summary": "Watches the URL for status/error parameters and turns them into toast pop-ups, then cleans the URL.",
+   "details": "This is the app's messaging channel: server actions return redirect URLs like `/account?status=Success!&status_description=...` (built by `getStatusRedirect` / `getErrorRedirect`), and this component displays them.",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "Toaster",
+     "kind": "function"
+    }
+   ],
+   "imports": [
+    "components/ui/Toasts/toast.tsx",
+    "components/ui/Toasts/use-toast.ts"
+   ],
+   "importedBy": [
+    "app/layout.tsx"
+   ],
+   "packages": [
+    "next",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "auth",
+    "notifications"
+   ],
+   "flows": [
+    "password-signin"
+   ],
+   "lifecycle": [
+    "interactive-parts-wake-up"
+   ],
+   "documented": true
+  },
+  {
+   "path": "components/ui/Toasts/use-toast.ts",
+   "name": "use-toast.ts",
+   "dir": "components/ui/Toasts",
+   "lang": "typescript",
+   "loc": 162,
+   "kind": "hook",
+   "layer": "state",
+   "summary": "Small in-memory store and useToast() hook that queues, shows and dismisses toasts.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "reducer",
+     "kind": "const"
+    },
+    {
+     "name": "useToast",
+     "kind": "binding"
+    },
+    {
+     "name": "toast",
+     "kind": "binding"
+    }
+   ],
+   "imports": [
+    "components/ui/Toasts/toast.tsx"
+   ],
+   "importedBy": [
+    "components/ui/Toasts/toaster.tsx"
+   ],
+   "packages": [
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "notifications"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "middleware.ts",
+   "name": "middleware.ts",
+   "dir": "",
+   "lang": "typescript",
+   "loc": 18,
+   "kind": "middleware",
+   "layer": "server",
+   "summary": "Runs before every page request (except static files) to refresh the user's Supabase session cookie.",
+   "details": "Next.js calls `middleware` on the edge for each matching request. It delegates to `updateSession` so expired access tokens are refreshed before any Server Component reads the user.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "middleware",
+     "kind": "function",
+     "description": "Refreshes the auth session"
+    },
+    {
+     "name": "config",
+     "kind": "const",
+     "description": "Which URLs the middleware runs on"
+    }
+   ],
+   "imports": [
+    "utils/supabase/middleware.ts"
+   ],
+   "importedBy": [],
+   "packages": [
+    "next"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [
+    "middleware-refreshes-the-session"
+   ],
+   "snippet": {
+    "start": 4,
+    "end": 20,
+    "code": "export async function middleware(request: NextRequest) {\n  return await updateSession(request);\n}\n\nexport const config = {\n  matcher: [\n    /*\n     * Match all request paths except:\n     * - _next/static (static files)\n     * - _next/image (image optimization files)\n     * - favicon.ico (favicon file)\n     * - images - .svg, .png, .jpg, .jpeg, .gif, .webp\n     * Feel free to modify this pattern to include more paths.\n     */\n    '/((?!_next/static|_next/image|favicon.ico|.*\\\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'\n  ]\n};",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "package.json",
+   "name": "package.json",
+   "dir": "",
+   "lang": "json",
+   "loc": 58,
+   "kind": "config",
+   "layer": "infra",
+   "summary": "Dependencies and scripts: dev/build/start plus helpers for the Stripe CLI and local Supabase.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "build-and-deploy"
+   ],
+   "documented": true
+  },
+  {
+   "path": "postcss.config.js",
+   "name": "postcss.config.js",
+   "dir": "",
+   "lang": "javascript",
+   "loc": 6,
+   "kind": "config",
+   "layer": "infra",
+   "summary": "PostCSS setup that runs Tailwind and Autoprefixer.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "schema.sql",
+   "name": "schema.sql",
+   "dir": "",
+   "lang": "sql",
+   "loc": 139,
+   "kind": "schema",
+   "layer": "data",
+   "summary": "The full database schema: users, customers, products, prices and subscriptions tables, row-level security policies and the new-user trigger.",
+   "details": "Paste this into the Supabase SQL editor to create the database. Row-level security means users can only read their own `users` and `subscriptions` rows, while `products` and `prices` are public.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "users",
+     "kind": "table"
+    },
+    {
+     "name": "customers",
+     "kind": "table"
+    },
+    {
+     "name": "products",
+     "kind": "table"
+    },
+    {
+     "name": "prices",
+     "kind": "table"
+    },
+    {
+     "name": "subscriptions",
+     "kind": "table"
+    }
+   ],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "pricing",
+    "auth"
+   ],
+   "flows": [
+    "oauth",
+    "stripe-sync"
+   ],
+   "lifecycle": [
+    "database-is-created"
+   ],
+   "snippet": {
+    "start": 5,
+    "end": 36,
+    "code": "create table users (\n  -- UUID from auth.users\n  id uuid references auth.users not null primary key,\n  full_name text,\n  avatar_url text,\n  -- The customer's billing address, stored in JSON format.\n  billing_address jsonb,\n  -- Stores your customer's payment instruments.\n  payment_method jsonb\n);\nalter table users enable row level security;\ncreate policy \"Can view own user data.\" on users for select using (auth.uid() = id);\ncreate policy \"Can update own user data.\" on users for update using (auth.uid() = id);\n\n/**\n* This trigger automatically creates a user entry when a new user signs up via Supabase Auth.\n*/ \ncreate function public.handle_new_user() \nreturns trigger as $$\nbegin\n  insert into public.users (id, full_name, avatar_url)\n  values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'avatar_url');\n  return new;\nend;\n$$ language plpgsql security definer;\ncreate trigger on_auth_user_created\n  after insert on auth.users\n  for each row execute procedure public.handle_new_user();\n\n/**\n* CUSTOMERS\n* Note: this is a private table that contains a mapping of user IDs to Stripe customer IDs.",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "styles/main.css",
+   "name": "main.css",
+   "dir": "styles",
+   "lang": "css",
+   "loc": 50,
+   "kind": "style",
+   "layer": "ui",
+   "summary": "Global stylesheet: Tailwind base layers and a few app-wide rules.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "the-root-layout-renders"
+   ],
+   "documented": true
+  },
+  {
+   "path": "supabase/config.toml",
+   "name": "config.toml",
+   "dir": "supabase",
+   "lang": "toml",
+   "loc": 141,
+   "kind": "config",
+   "layer": "infra",
+   "summary": "Configuration for running Supabase locally with the Supabase CLI (ports, auth providers, email settings).",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "supabase/migrations/20230530034630_init.sql",
+   "name": "20230530034630_init.sql",
+   "dir": "supabase/migrations",
+   "lang": "sql",
+   "loc": 139,
+   "kind": "schema",
+   "layer": "data",
+   "summary": "The initial database migration — the same schema as schema.sql, applied automatically by the Supabase CLI.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "users",
+     "kind": "table"
+    },
+    {
+     "name": "customers",
+     "kind": "table"
+    },
+    {
+     "name": "products",
+     "kind": "table"
+    },
+    {
+     "name": "prices",
+     "kind": "table"
+    },
+    {
+     "name": "subscriptions",
+     "kind": "table"
+    }
+   ],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "database-is-created"
+   ],
+   "documented": true
+  },
+  {
+   "path": "supabase/seed.sql",
+   "name": "seed.sql",
+   "dir": "supabase",
+   "lang": "sql",
+   "loc": 0,
+   "kind": "schema",
+   "layer": "data",
+   "summary": "Empty seed file for local Supabase (no sample data).",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "tailwind.config.js",
+   "name": "tailwind.config.js",
+   "dir": "",
+   "lang": "javascript",
+   "loc": 39,
+   "kind": "config",
+   "layer": "infra",
+   "summary": "Tailwind CSS configuration: content paths, fonts and theme extensions.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [
+    "tailwindcss",
+    "tailwindcss-animate"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "build-and-deploy"
+   ],
+   "documented": true
+  },
+  {
+   "path": "tsconfig.json",
+   "name": "tsconfig.json",
+   "dir": "",
+   "lang": "json",
+   "loc": 29,
+   "kind": "config",
+   "layer": "infra",
+   "summary": "TypeScript settings, including the @/ path alias that maps to the project root.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "build-and-deploy"
+   ],
+   "documented": true
+  },
+  {
+   "path": "types_db.ts",
+   "name": "types_db.ts",
+   "dir": "",
+   "lang": "typescript",
+   "loc": 625,
+   "kind": "schema",
+   "layer": "data",
+   "summary": "Auto-generated TypeScript types for every Supabase table, so queries are type-checked.",
+   "details": "Generated with the Supabase CLI (`supabase gen types`). Helpers like `Tables<'prices'>` give a typed row shape used across components and server code. Don't edit by hand — regenerate after schema changes.",
+   "importance": 2,
+   "tags": [],
+   "exports": [],
+   "imports": [],
+   "importedBy": [
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "components/ui/Pricing/Pricing.tsx",
+    "utils/helpers.ts",
+    "utils/stripe/server.ts",
+    "utils/supabase/client.ts",
+    "utils/supabase/server.ts"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [
+    "database-is-created"
+   ],
+   "documented": true
+  },
+  {
+   "path": "utils/auth-helpers/client.ts",
+   "name": "client.ts",
+   "dir": "utils/auth-helpers",
+   "lang": "typescript",
+   "loc": 38,
+   "kind": "service",
+   "layer": "state",
+   "summary": "Browser-side auth helpers: handleRequest (submit a form to a server action, then navigate) and GitHub OAuth sign-in.",
+   "details": "`handleRequest` is the glue used by every auth and account form: it collects the form data, awaits the server action, which returns a URL, and navigates there with the client router.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "handleRequest",
+     "kind": "function",
+     "description": "Runs a server action with form data and follows the returned redirect"
+    },
+    {
+     "name": "signInWithOAuth",
+     "kind": "function",
+     "description": "Starts the GitHub OAuth redirect"
+    }
+   ],
+   "imports": [
+    "utils/auth-helpers/server.ts",
+    "utils/helpers.ts",
+    "utils/supabase/client.ts"
+   ],
+   "importedBy": [
+    "components/ui/AccountForms/EmailForm.tsx",
+    "components/ui/AccountForms/NameForm.tsx",
+    "components/ui/AuthForms/EmailSignIn.tsx",
+    "components/ui/AuthForms/ForgotPassword.tsx",
+    "components/ui/AuthForms/OauthSignIn.tsx",
+    "components/ui/AuthForms/PasswordSignIn.tsx",
+    "components/ui/AuthForms/Signup.tsx",
+    "components/ui/AuthForms/UpdatePassword.tsx",
+    "components/ui/Navbar/Navlinks.tsx"
+   ],
+   "packages": [
+    "@supabase/supabase-js",
+    "next"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use client"
+   ],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth",
+    "profile"
+   ],
+   "flows": [
+    "password-signin",
+    "oauth"
+   ],
+   "lifecycle": [
+    "user-actions-call-server-actions"
+   ],
+   "snippet": {
+    "start": 9,
+    "end": 27,
+    "code": "export async function handleRequest(\n  e: React.FormEvent<HTMLFormElement>,\n  requestFunc: (formData: FormData) => Promise<string>,\n  router: AppRouterInstance | null = null\n): Promise<boolean | void> {\n  // Prevent default form submission refresh\n  e.preventDefault();\n\n  const formData = new FormData(e.currentTarget);\n  const redirectUrl: string = await requestFunc(formData);\n\n  if (router) {\n    // If client-side router is provided, use it to redirect\n    return router.push(redirectUrl);\n  } else {\n    // Otherwise, redirect server-side\n    return await redirectToPath(redirectUrl);\n  }\n}",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "utils/auth-helpers/server.ts",
+   "name": "server.ts",
+   "dir": "utils/auth-helpers",
+   "lang": "typescript",
+   "loc": 291,
+   "kind": "server-action",
+   "layer": "server",
+   "summary": "All auth server actions: sign up, sign in (password or magic link), sign out, reset/update password, update email and name.",
+   "details": "Marked `'use server'`, so components can call these functions directly and they run on the server. Each one talks to Supabase Auth and returns a redirect URL carrying a success or error toast message.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "redirectToPath",
+     "kind": "function",
+     "description": "Server-side redirect helper"
+    },
+    {
+     "name": "SignOut",
+     "kind": "function",
+     "description": "Ends the session"
+    },
+    {
+     "name": "signInWithEmail",
+     "kind": "function",
+     "description": "Sends a magic sign-in link"
+    },
+    {
+     "name": "requestPasswordUpdate",
+     "kind": "function",
+     "description": "Sends a password-reset email"
+    },
+    {
+     "name": "signInWithPassword",
+     "kind": "function",
+     "description": "Email + password sign-in"
+    },
+    {
+     "name": "signUp",
+     "kind": "function",
+     "description": "Creates an account and sends the confirmation email"
+    },
+    {
+     "name": "updatePassword",
+     "kind": "function",
+     "description": "Saves a new password"
+    },
+    {
+     "name": "updateEmail",
+     "kind": "function",
+     "description": "Changes the account email"
+    },
+    {
+     "name": "updateName",
+     "kind": "function",
+     "description": "Updates full_name in the users table"
+    }
+   ],
+   "imports": [
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [
+    "components/ui/AccountForms/EmailForm.tsx",
+    "components/ui/AccountForms/NameForm.tsx",
+    "components/ui/AuthForms/EmailSignIn.tsx",
+    "components/ui/AuthForms/ForgotPassword.tsx",
+    "components/ui/AuthForms/PasswordSignIn.tsx",
+    "components/ui/AuthForms/Signup.tsx",
+    "components/ui/AuthForms/UpdatePassword.tsx",
+    "components/ui/Navbar/Navlinks.tsx",
+    "utils/auth-helpers/client.ts"
+   ],
+   "packages": [
+    "next",
+    "utils"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use server"
+   ],
+   "generated": false,
+   "screens": [
+    "signin",
+    "account"
+   ],
+   "features": [
+    "auth",
+    "profile"
+   ],
+   "flows": [
+    "password-signin"
+   ],
+   "lifecycle": [
+    "user-actions-call-server-actions"
+   ],
+   "snippet": {
+    "start": 166,
+    "end": 190,
+    "code": "export async function signUp(formData: FormData) {\n  const callbackURL = getURL('/auth/callback');\n\n  const email = String(formData.get('email')).trim();\n  const password = String(formData.get('password')).trim();\n  let redirectPath: string;\n\n  if (!isValidEmail(email)) {\n    redirectPath = getErrorRedirect(\n      '/signin/signup',\n      'Invalid email address.',\n      'Please try again.'\n    );\n  }\n\n  const supabase = createClient();\n  const { error, data } = await supabase.auth.signUp({\n    email,\n    password,\n    options: {\n      emailRedirectTo: callbackURL\n    }\n  });\n\n  if (error) {",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "utils/auth-helpers/settings.ts",
+   "name": "settings.ts",
+   "dir": "utils/auth-helpers",
+   "lang": "typescript",
+   "loc": 41,
+   "kind": "util",
+   "layer": "shared",
+   "summary": "Feature switches for auth: which sign-in methods are allowed and whether redirects happen on the client or server.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "getAuthTypes",
+     "kind": "const",
+     "description": "Which auth methods are on"
+    },
+    {
+     "name": "getViewTypes",
+     "kind": "const",
+     "description": "Valid /signin/<view> values"
+    },
+    {
+     "name": "getDefaultSignInView",
+     "kind": "const",
+     "description": "Default view, honouring the cookie"
+    },
+    {
+     "name": "getRedirectMethod",
+     "kind": "const",
+     "description": "'client' or 'server' redirects"
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "app/signin/[id]/page.tsx",
+    "app/signin/page.tsx",
+    "components/ui/Navbar/Navlinks.tsx"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "signin"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "utils/cn.ts",
+   "name": "cn.ts",
+   "dir": "utils",
+   "lang": "typescript",
+   "loc": 5,
+   "kind": "util",
+   "layer": "shared",
+   "summary": "Tiny helper that merges Tailwind class names.",
+   "details": "",
+   "importance": 1,
+   "tags": [],
+   "exports": [
+    {
+     "name": "cn",
+     "kind": "function"
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Toasts/toast.tsx"
+   ],
+   "packages": [
+    "clsx",
+    "tailwind-merge"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "utils/helpers.ts",
+   "name": "helpers.ts",
+   "dir": "utils",
+   "lang": "typescript",
+   "loc": 115,
+   "kind": "util",
+   "layer": "shared",
+   "summary": "Shared helpers: build absolute site URLs, compute trial end dates, and build redirect URLs that carry toast messages.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "getURL",
+     "kind": "const",
+     "description": "Absolute URL for the current environment (local, preview or production)"
+    },
+    {
+     "name": "postData",
+     "kind": "const",
+     "description": "JSON POST helper"
+    },
+    {
+     "name": "toDateTime",
+     "kind": "const",
+     "description": "Unix seconds → Date"
+    },
+    {
+     "name": "calculateTrialEndUnixTimestamp",
+     "kind": "const",
+     "description": "Trial end date for Stripe"
+    },
+    {
+     "name": "getStatusRedirect",
+     "kind": "const",
+     "description": "URL with a success toast"
+    },
+    {
+     "name": "getErrorRedirect",
+     "kind": "const",
+     "description": "URL with an error toast"
+    }
+   ],
+   "imports": [
+    "types_db.ts"
+   ],
+   "importedBy": [
+    "app/auth/callback/route.ts",
+    "app/auth/reset_password/route.ts",
+    "app/layout.tsx",
+    "components/ui/Pricing/Pricing.tsx",
+    "utils/auth-helpers/client.ts",
+    "utils/stripe/server.ts",
+    "utils/supabase/admin.ts"
+   ],
+   "packages": [],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_SITE_URL",
+    "NEXT_PUBLIC_VERCEL_URL"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [
+    "checkout",
+    "auth",
+    "notifications"
+   ],
+   "flows": [
+    "password-signin"
+   ],
+   "lifecycle": [
+    "user-actions-call-server-actions"
+   ],
+   "documented": true
+  },
+  {
+   "path": "utils/stripe/client.ts",
+   "name": "client.ts",
+   "dir": "utils/stripe",
+   "lang": "typescript",
+   "loc": 12,
+   "kind": "service",
+   "layer": "state",
+   "summary": "Lazily loads Stripe.js in the browser with the publishable key (used to redirect to Checkout).",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "getStripe",
+     "kind": "const"
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "components/ui/Pricing/Pricing.tsx"
+   ],
+   "packages": [
+    "@stripe/stripe-js"
+   ],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_LIVE"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing"
+   ],
+   "features": [
+    "checkout"
+   ],
+   "flows": [
+    "subscribe"
+   ],
+   "lifecycle": [
+    "stripe-handles-money"
+   ],
+   "documented": true
+  },
+  {
+   "path": "utils/stripe/config.ts",
+   "name": "config.ts",
+   "dir": "utils/stripe",
+   "lang": "typescript",
+   "loc": 17,
+   "kind": "service",
+   "layer": "server",
+   "summary": "Creates the server-side Stripe SDK client with the secret key.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "stripe",
+     "kind": "const"
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "app/api/webhooks/route.ts",
+    "utils/stripe/server.ts",
+    "utils/supabase/admin.ts"
+   ],
+   "packages": [
+    "stripe"
+   ],
+   "routes": [],
+   "env": [
+    "STRIPE_SECRET_KEY",
+    "STRIPE_SECRET_KEY_LIVE"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "checkout"
+   ],
+   "flows": [
+    "subscribe"
+   ],
+   "lifecycle": [
+    "configuration-is-loaded"
+   ],
+   "documented": true
+  },
+  {
+   "path": "utils/stripe/server.ts",
+   "name": "server.ts",
+   "dir": "utils/stripe",
+   "lang": "typescript",
+   "loc": 166,
+   "kind": "server-action",
+   "layer": "server",
+   "summary": "Stripe server actions: create a Checkout session for a chosen price, and open the customer billing portal.",
+   "details": "`checkoutWithStripe` gets the signed-in user, finds or creates their Stripe customer, and creates a Checkout session (subscription mode with an optional trial, or one-time payment). `createStripePortal` returns a portal URL for managing an existing plan.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "checkoutWithStripe",
+     "kind": "function",
+     "description": "Creates a Stripe Checkout session and returns its id"
+    },
+    {
+     "name": "createStripePortal",
+     "kind": "function",
+     "description": "Returns a Stripe billing-portal URL"
+    }
+   ],
+   "imports": [
+    "types_db.ts",
+    "utils/helpers.ts",
+    "utils/stripe/config.ts",
+    "utils/supabase/admin.ts",
+    "utils/supabase/server.ts"
+   ],
+   "importedBy": [
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "components/ui/Pricing/Pricing.tsx"
+   ],
+   "packages": [
+    "stripe"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [
+    "use server"
+   ],
+   "generated": false,
+   "screens": [
+    "pricing",
+    "account"
+   ],
+   "features": [
+    "checkout",
+    "billing"
+   ],
+   "flows": [
+    "subscribe",
+    "billing-portal"
+   ],
+   "lifecycle": [
+    "user-actions-call-server-actions",
+    "stripe-handles-money"
+   ],
+   "snippet": {
+    "start": 21,
+    "end": 65,
+    "code": "export async function checkoutWithStripe(\n  price: Price,\n  redirectPath: string = '/account'\n): Promise<CheckoutResponse> {\n  try {\n    // Get the user from Supabase auth\n    const supabase = createClient();\n    const {\n      error,\n      data: { user }\n    } = await supabase.auth.getUser();\n\n    if (error || !user) {\n      console.error(error);\n      throw new Error('Could not get user session.');\n    }\n\n    // Retrieve or create the customer in Stripe\n    let customer: string;\n    try {\n      customer = await createOrRetrieveCustomer({\n        uuid: user?.id || '',\n        email: user?.email || ''\n      });\n    } catch (err) {\n      console.error(err);\n      throw new Error('Unable to access customer record.');\n    }\n\n    let params: Stripe.Checkout.SessionCreateParams = {\n      allow_promotion_codes: true,\n      billing_address_collection: 'required',\n      customer,\n      customer_update: {\n        address: 'auto'\n      },\n      line_items: [\n        {\n          price: price.id,\n          quantity: 1\n        }\n      ],\n      cancel_url: getURL(),\n      success_url: getURL(redirectPath)\n    };",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "utils/supabase/admin.ts",
+   "name": "admin.ts",
+   "dir": "utils/supabase",
+   "lang": "typescript",
+   "loc": 261,
+   "kind": "data-access",
+   "layer": "data",
+   "summary": "Privileged database writes using the service-role key: syncs products, prices, customers and subscriptions from Stripe into Supabase.",
+   "details": "Only server code may import this — the service-role key bypasses row-level security. It's called by the webhook route and by checkout. `createOrRetrieveCustomer` links a Supabase user to a Stripe customer, and `manageSubscriptionStatusChange` fetches the latest subscription from Stripe and upserts it into the `subscriptions` table.",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "upsertProductRecord",
+     "kind": "binding",
+     "description": "Insert/update a product from Stripe"
+    },
+    {
+     "name": "upsertPriceRecord",
+     "kind": "binding",
+     "description": "Insert/update a price (retries if the product isn't there yet)"
+    },
+    {
+     "name": "deleteProductRecord",
+     "kind": "binding",
+     "description": "Remove a product"
+    },
+    {
+     "name": "deletePriceRecord",
+     "kind": "binding",
+     "description": "Remove a price"
+    },
+    {
+     "name": "createOrRetrieveCustomer",
+     "kind": "binding",
+     "description": "Find or create the Stripe customer for a user"
+    },
+    {
+     "name": "manageSubscriptionStatusChange",
+     "kind": "binding",
+     "description": "Copy a subscription's latest state into the database"
+    }
+   ],
+   "imports": [
+    "utils/helpers.ts",
+    "utils/stripe/config.ts"
+   ],
+   "importedBy": [
+    "app/api/webhooks/route.ts",
+    "utils/stripe/server.ts"
+   ],
+   "packages": [
+    "@supabase/supabase-js",
+    "stripe",
+    "types_db"
+   ],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "pricing",
+    "checkout"
+   ],
+   "flows": [
+    "subscribe",
+    "stripe-sync"
+   ],
+   "lifecycle": [
+    "webhooks-write-results-back"
+   ],
+   "snippet": {
+    "start": 211,
+    "end": 240,
+    "code": "const manageSubscriptionStatusChange = async (\n  subscriptionId: string,\n  customerId: string,\n  createAction = false\n) => {\n  // Get customer's UUID from mapping table.\n  const { data: customerData, error: noCustomerError } = await supabaseAdmin\n    .from('customers')\n    .select('id')\n    .eq('stripe_customer_id', customerId)\n    .single();\n\n  if (noCustomerError)\n    throw new Error(`Customer lookup failed: ${noCustomerError.message}`);\n\n  const { id: uuid } = customerData!;\n\n  const subscription = await stripe.subscriptions.retrieve(subscriptionId, {\n    expand: ['default_payment_method']\n  });\n  // Upsert the latest status of the subscription object.\n  const subscriptionData: TablesInsert<'subscriptions'> = {\n    id: subscription.id,\n    user_id: uuid,\n    metadata: subscription.metadata,\n    status: subscription.status,\n    price_id: subscription.items.data[0].price.id,\n    //TODO check quantity on subscription\n    // @ts-ignore\n    quantity: subscription.quantity,",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "utils/supabase/client.ts",
+   "name": "client.ts",
+   "dir": "utils/supabase",
+   "lang": "typescript",
+   "loc": 9,
+   "kind": "service",
+   "layer": "state",
+   "summary": "Creates a Supabase client for use in the browser (anon key).",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "createClient",
+     "kind": "const"
+    }
+   ],
+   "imports": [
+    "types_db.ts"
+   ],
+   "importedBy": [
+    "utils/auth-helpers/client.ts"
+   ],
+   "packages": [
+    "@supabase/ssr"
+   ],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    "NEXT_PUBLIC_SUPABASE_URL"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [],
+   "flows": [],
+   "lifecycle": [],
+   "documented": true
+  },
+  {
+   "path": "utils/supabase/middleware.ts",
+   "name": "middleware.ts",
+   "dir": "utils/supabase",
+   "lang": "typescript",
+   "loc": 78,
+   "kind": "middleware",
+   "layer": "server",
+   "summary": "Builds a Supabase client inside middleware and refreshes the session cookie on each request.",
+   "details": "",
+   "importance": 2,
+   "tags": [],
+   "exports": [
+    {
+     "name": "createClient",
+     "kind": "const"
+    },
+    {
+     "name": "updateSession",
+     "kind": "const"
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "middleware.ts"
+   ],
+   "packages": [
+    "@supabase/ssr",
+    "next"
+   ],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    "NEXT_PUBLIC_SUPABASE_URL"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [],
+   "features": [
+    "auth"
+   ],
+   "flows": [],
+   "lifecycle": [
+    "middleware-refreshes-the-session"
+   ],
+   "documented": true
+  },
+  {
+   "path": "utils/supabase/queries.ts",
+   "name": "queries.ts",
+   "dir": "utils/supabase",
+   "lang": "typescript",
+   "loc": 33,
+   "kind": "data-access",
+   "layer": "data",
+   "summary": "The read queries pages use: current user, user details, active subscription and active products with prices — each cached per request.",
+   "details": "Wrapped in React's `cache` so the same query isn't run twice while rendering one request (for example the navbar and the page both asking for the user).",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "getUser",
+     "kind": "const",
+     "description": "Signed-in user"
+    },
+    {
+     "name": "getSubscription",
+     "kind": "const",
+     "description": "Active or trialing subscription with price and product"
+    },
+    {
+     "name": "getProducts",
+     "kind": "const",
+     "description": "Active products with their active prices"
+    },
+    {
+     "name": "getUserDetails",
+     "kind": "const",
+     "description": "Row from the users table"
+    }
+   ],
+   "imports": [],
+   "importedBy": [
+    "app/account/page.tsx",
+    "app/page.tsx"
+   ],
+   "packages": [
+    "@supabase/supabase-js",
+    "react"
+   ],
+   "routes": [],
+   "env": [],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing",
+    "account"
+   ],
+   "features": [
+    "pricing",
+    "checkout"
+   ],
+   "flows": [
+    "subscribe",
+    "stripe-sync"
+   ],
+   "lifecycle": [
+    "the-page-fetches-its-data-on-the-server"
+   ],
+   "snippet": {
+    "start": 11,
+    "end": 31,
+    "code": "export const getSubscription = cache(async (supabase: SupabaseClient) => {\n  const { data: subscription, error } = await supabase\n    .from('subscriptions')\n    .select('*, prices(*, products(*))')\n    .in('status', ['trialing', 'active'])\n    .maybeSingle();\n\n  return subscription;\n});\n\nexport const getProducts = cache(async (supabase: SupabaseClient) => {\n  const { data: products, error } = await supabase\n    .from('products')\n    .select('*, prices(*)')\n    .eq('active', true)\n    .eq('prices.active', true)\n    .order('metadata->index')\n    .order('unit_amount', { referencedTable: 'prices' });\n\n  return products;\n});",
+    "caption": ""
+   },
+   "documented": true
+  },
+  {
+   "path": "utils/supabase/server.ts",
+   "name": "server.ts",
+   "dir": "utils/supabase",
+   "lang": "typescript",
+   "loc": 40,
+   "kind": "server",
+   "layer": "server",
+   "summary": "Creates a Supabase client for Server Components and server actions, reading and writing the auth cookies.",
+   "details": "",
+   "importance": 3,
+   "tags": [],
+   "exports": [
+    {
+     "name": "createClient",
+     "kind": "const"
+    }
+   ],
+   "imports": [
+    "types_db.ts"
+   ],
+   "importedBy": [
+    "app/account/page.tsx",
+    "app/auth/callback/route.ts",
+    "app/auth/reset_password/route.ts",
+    "app/page.tsx",
+    "app/signin/[id]/page.tsx",
+    "components/ui/Navbar/Navbar.tsx",
+    "utils/auth-helpers/server.ts",
+    "utils/stripe/server.ts"
+   ],
+   "packages": [
+    "@supabase/ssr",
+    "next"
+   ],
+   "routes": [],
+   "env": [
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    "NEXT_PUBLIC_SUPABASE_URL"
+   ],
+   "calls": [],
+   "directives": [],
+   "generated": false,
+   "screens": [
+    "pricing",
+    "account"
+   ],
+   "features": [
+    "auth"
+   ],
+   "flows": [
+    "password-signin"
+   ],
+   "lifecycle": [
+    "configuration-is-loaded",
+    "the-page-fetches-its-data-on-the-server"
+   ],
+   "documented": true
+  }
+ ],
+ "screens": [
+  {
+   "id": "pricing",
+   "name": "Pricing",
+   "route": "/",
+   "description": "The landing page. Shows every active product as a card with its price for the selected billing interval, and a button to subscribe.",
+   "purpose": "Turns visitors into paying customers. Data is loaded on the server, so the page arrives already filled in.",
+   "files": [
+    "app/page.tsx",
+    "components/ui/Pricing/Pricing.tsx",
+    "utils/stripe/server.ts",
+    "utils/supabase/queries.ts",
+    "utils/supabase/server.ts",
+    "components/ui/Button/Button.tsx",
+    "components/ui/Navbar/Navbar.tsx",
+    "components/ui/Navbar/Navlinks.tsx",
+    "utils/helpers.ts",
+    "utils/stripe/client.ts",
+    "components/icons/Logo.tsx",
+    "components/ui/Footer/Footer.tsx",
+    "components/ui/LogoCloud/LogoCloud.tsx",
+    "components/ui/Navbar/Navbar.module.css"
+   ],
+   "regions": [
+    {
+     "id": "navigation-bar",
+     "name": "Navigation bar",
+     "description": "Logo, Pricing / Account links, and Sign in or Sign out depending on whether you're logged in.",
+     "files": [
+      "components/ui/Navbar/Navbar.tsx",
+      "components/ui/Navbar/Navlinks.tsx",
+      "components/icons/Logo.tsx",
+      "components/ui/Navbar/Navbar.module.css"
+     ],
+     "box": [
+      0,
+      0,
+      100,
+      9
+     ]
+    },
+    {
+     "id": "headline",
+     "name": "Headline",
+     "description": "'Pricing Plans' title and subtitle.",
+     "files": [
+      "components/ui/Pricing/Pricing.tsx"
+     ],
+     "box": [
+      20,
+      13,
+      60,
+      12
+     ]
+    },
+    {
+     "id": "monthly-yearly-toggle",
+     "name": "Monthly / yearly toggle",
+     "description": "Switches which price each card shows. Only intervals that actually exist in Stripe appear.",
+     "files": [
+      "components/ui/Pricing/Pricing.tsx"
+     ],
+     "box": [
+      36,
+      27,
+      28,
+      6
+     ]
+    },
+    {
+     "id": "plan-cards",
+     "name": "Plan cards",
+     "description": "One card per Stripe product: name, description, price and the Subscribe button that starts checkout.",
+     "files": [
+      "components/ui/Pricing/Pricing.tsx",
+      "components/ui/Button/Button.tsx",
+      "utils/stripe/server.ts",
+      "utils/stripe/client.ts",
+      "utils/helpers.ts"
+     ],
+     "box": [
+      8,
+      37,
+      84,
+      37
+     ]
+    },
+    {
+     "id": "partner-logos",
+     "name": "Partner logos",
+     "description": "'Brought to you by' strip.",
+     "files": [
+      "components/ui/LogoCloud/LogoCloud.tsx"
+     ],
+     "box": [
+      15,
+      77,
+      70,
+      9
+     ]
+    },
+    {
+     "id": "footer",
+     "name": "Footer",
+     "description": "Site footer, shared by every page.",
+     "files": [
+      "components/ui/Footer/Footer.tsx"
+     ],
+     "box": [
+      0,
+      89,
+      100,
+      11
+     ]
+    }
+   ],
+   "screenshot": null,
+   "states": [
+    "No products yet → a message telling you to add products in the Stripe dashboard",
+    "Signed out → Subscribe sends you to /signin/signup",
+    "Already subscribed → your current plan's button reads 'Manage'"
+   ],
+   "aspect": 1.6
+  },
+  {
+   "id": "signin",
+   "name": "Sign in / Sign up",
+   "route": "/signin/:id",
+   "description": "One screen that switches between password sign-in, magic-link sign-in, sign-up, forgot-password and update-password, based on the last part of the URL.",
+   "purpose": "All authentication lives here. Each form posts to a server action, which talks to Supabase Auth and replies with where to go next.",
+   "files": [
+    "app/signin/[id]/page.tsx",
+    "components/ui/AuthForms/PasswordSignIn.tsx",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts",
+    "app/signin/page.tsx",
+    "components/ui/AuthForms/EmailSignIn.tsx",
+    "components/ui/AuthForms/ForgotPassword.tsx",
+    "components/ui/AuthForms/OauthSignIn.tsx",
+    "components/ui/AuthForms/Signup.tsx",
+    "components/ui/AuthForms/UpdatePassword.tsx",
+    "components/ui/Card/Card.tsx",
+    "components/ui/Navbar/Navbar.tsx",
+    "components/ui/Navbar/Navlinks.tsx",
+    "utils/auth-helpers/settings.ts",
+    "components/icons/GitHub.tsx",
+    "components/icons/Logo.tsx",
+    "components/ui/AuthForms/Separator.tsx",
+    "components/ui/Input/Input.tsx"
+   ],
+   "regions": [
+    {
+     "id": "navigation-bar",
+     "name": "Navigation bar",
+     "description": "Same navbar as everywhere.",
+     "files": [
+      "components/ui/Navbar/Navbar.tsx",
+      "components/ui/Navbar/Navlinks.tsx"
+     ],
+     "box": [
+      0,
+      0,
+      100,
+      9
+     ]
+    },
+    {
+     "id": "logo",
+     "name": "Logo",
+     "description": "App logo above the card.",
+     "files": [
+      "components/icons/Logo.tsx"
+     ],
+     "box": [
+      45,
+      13,
+      10,
+      10
+     ]
+    },
+    {
+     "id": "auth-card",
+     "name": "Auth card",
+     "description": "The card frame and its title ('Sign In', 'Sign Up', 'Reset Password'…).",
+     "files": [
+      "components/ui/Card/Card.tsx",
+      "app/signin/[id]/page.tsx"
+     ],
+     "box": [
+      34,
+      26,
+      32,
+      60
+     ]
+    },
+    {
+     "id": "active-form",
+     "name": "Active form",
+     "description": "Exactly one form is shown — password, magic link, sign-up, forgot or update password. Submitting runs a server action.",
+     "files": [
+      "components/ui/AuthForms/PasswordSignIn.tsx",
+      "components/ui/AuthForms/EmailSignIn.tsx",
+      "components/ui/AuthForms/Signup.tsx",
+      "components/ui/AuthForms/ForgotPassword.tsx",
+      "components/ui/AuthForms/UpdatePassword.tsx",
+      "components/ui/Input/Input.tsx",
+      "utils/auth-helpers/client.ts",
+      "utils/auth-helpers/server.ts"
+     ],
+     "box": [
+      36,
+      34,
+      28,
+      30
+     ]
+    },
+    {
+     "id": "github-sign-in",
+     "name": "GitHub sign-in",
+     "description": "Divider and the 'Sign in with GitHub' button.",
+     "files": [
+      "components/ui/AuthForms/Separator.tsx",
+      "components/ui/AuthForms/OauthSignIn.tsx",
+      "components/icons/GitHub.tsx"
+     ],
+     "box": [
+      36,
+      67,
+      28,
+      16
+     ]
+    }
+   ],
+   "screenshot": null,
+   "states": [
+    "Already signed in → redirected to /",
+    "Unknown view in the URL → redirected to the default view",
+    "Error or success → a toast appears in the corner"
+   ],
+   "aspect": 1.5
+  },
+  {
+   "id": "account",
+   "name": "Account",
+   "route": "/account",
+   "description": "Private page for signed-in users: current plan with a link to Stripe's billing portal, plus forms to change name and email.",
+   "purpose": "Self-service account management so users never need to contact support to change or cancel a plan.",
+   "files": [
+    "app/account/page.tsx",
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "utils/auth-helpers/server.ts",
+    "utils/stripe/server.ts",
+    "utils/supabase/queries.ts",
+    "utils/supabase/server.ts",
+    "components/ui/AccountForms/EmailForm.tsx",
+    "components/ui/AccountForms/NameForm.tsx",
+    "components/ui/Card/Card.tsx",
+    "components/ui/Navbar/Navbar.tsx",
+    "components/ui/Navbar/Navlinks.tsx"
+   ],
+   "regions": [
+    {
+     "id": "navigation-bar",
+     "name": "Navigation bar",
+     "description": "Shows the Account link and Sign out while you're logged in.",
+     "files": [
+      "components/ui/Navbar/Navbar.tsx",
+      "components/ui/Navbar/Navlinks.tsx"
+     ],
+     "box": [
+      0,
+      0,
+      100,
+      9
+     ]
+    },
+    {
+     "id": "page-heading",
+     "name": "Page heading",
+     "description": "'Account' title.",
+     "files": [
+      "app/account/page.tsx"
+     ],
+     "box": [
+      20,
+      12,
+      60,
+      14
+     ]
+    },
+    {
+     "id": "your-plan",
+     "name": "Your Plan",
+     "description": "Current subscription and price, with the 'Open customer portal' button.",
+     "files": [
+      "components/ui/AccountForms/CustomerPortalForm.tsx",
+      "components/ui/Card/Card.tsx",
+      "utils/stripe/server.ts"
+     ],
+     "box": [
+      22,
+      30,
+      56,
+      18
+     ]
+    },
+    {
+     "id": "your-name",
+     "name": "Your Name",
+     "description": "Edit and save your display name.",
+     "files": [
+      "components/ui/AccountForms/NameForm.tsx",
+      "utils/auth-helpers/server.ts"
+     ],
+     "box": [
+      22,
+      51,
+      56,
+      17
+     ]
+    },
+    {
+     "id": "your-email",
+     "name": "Your Email",
+     "description": "Change the account email (requires confirming the new address).",
+     "files": [
+      "components/ui/AccountForms/EmailForm.tsx",
+      "utils/auth-helpers/server.ts"
+     ],
+     "box": [
+      22,
+      71,
+      56,
+      17
+     ]
+    }
+   ],
+   "screenshot": null,
+   "states": [
+    "Signed out → redirected to /signin",
+    "No subscription → 'You are not currently subscribed' with a link to pricing"
+   ],
+   "aspect": 1.6
+  }
+ ],
+ "features": [
+  {
+   "id": "pricing",
+   "name": "Plans & pricing",
+   "description": "Shows products and prices pulled from Stripe, with a monthly/yearly switch.",
+   "userStory": "As a visitor, I want to compare plans and prices so I can choose one.",
+   "icon": "",
+   "screens": [
+    "pricing"
+   ],
+   "flows": [
+    "stripe-sync"
+   ],
+   "files": [
+    "app/page.tsx",
+    "components/ui/Pricing/Pricing.tsx",
+    "utils/supabase/queries.ts",
+    "components/ui/LogoCloud/LogoCloud.tsx",
+    "app/api/webhooks/route.ts",
+    "utils/supabase/admin.ts",
+    "schema.sql"
+   ]
+  },
+  {
+   "id": "checkout",
+   "name": "Subscription checkout",
+   "description": "Pay for a plan with Stripe Checkout, including optional free-trial days.",
+   "userStory": "As a user, I want to subscribe with my card in a few clicks.",
+   "icon": "",
+   "screens": [
+    "pricing"
+   ],
+   "flows": [
+    "subscribe"
+   ],
+   "files": [
+    "utils/helpers.ts",
+    "components/ui/Pricing/Pricing.tsx",
+    "utils/stripe/server.ts",
+    "utils/supabase/admin.ts",
+    "utils/stripe/config.ts",
+    "utils/stripe/client.ts",
+    "app/api/webhooks/route.ts",
+    "utils/supabase/queries.ts"
+   ]
+  },
+  {
+   "id": "auth",
+   "name": "Accounts & sign-in",
+   "description": "Email + password, magic links, GitHub OAuth, sign-up and password reset — all through Supabase Auth.",
+   "userStory": "As a user, I want to create an account and sign in the way I prefer.",
+   "icon": "",
+   "screens": [
+    "signin"
+   ],
+   "flows": [
+    "password-signin",
+    "oauth"
+   ],
+   "files": [
+    "app/signin/[id]/page.tsx",
+    "app/signin/page.tsx",
+    "utils/auth-helpers/settings.ts",
+    "components/ui/AuthForms/Signup.tsx",
+    "components/ui/AuthForms/EmailSignIn.tsx",
+    "components/ui/AuthForms/ForgotPassword.tsx",
+    "components/ui/AuthForms/UpdatePassword.tsx",
+    "app/auth/reset_password/route.ts",
+    "middleware.ts",
+    "utils/supabase/middleware.ts",
+    "components/ui/AuthForms/PasswordSignIn.tsx",
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts",
+    "utils/supabase/server.ts",
+    "utils/helpers.ts",
+    "components/ui/Toasts/toaster.tsx",
+    "components/ui/AuthForms/OauthSignIn.tsx",
+    "app/auth/callback/route.ts",
+    "schema.sql"
+   ]
+  },
+  {
+   "id": "billing",
+   "name": "Self-service billing",
+   "description": "See your plan and manage payment details, plan changes and cancellation in Stripe's portal.",
+   "userStory": "As a subscriber, I want to change or cancel my plan without emailing anyone.",
+   "icon": "",
+   "screens": [
+    "account"
+   ],
+   "flows": [
+    "billing-portal"
+   ],
+   "files": [
+    "app/account/page.tsx",
+    "components/ui/AccountForms/CustomerPortalForm.tsx",
+    "utils/stripe/server.ts",
+    "app/api/webhooks/route.ts"
+   ]
+  },
+  {
+   "id": "profile",
+   "name": "Profile editing",
+   "description": "Update your display name and email address.",
+   "userStory": "As a user, I want to keep my name and email up to date.",
+   "icon": "",
+   "screens": [
+    "account"
+   ],
+   "flows": [],
+   "files": [
+    "components/ui/AccountForms/NameForm.tsx",
+    "components/ui/AccountForms/EmailForm.tsx",
+    "utils/auth-helpers/server.ts",
+    "utils/auth-helpers/client.ts"
+   ]
+  },
+  {
+   "id": "notifications",
+   "name": "Success & error messages",
+   "description": "Every action reports back with a toast, passed through URL parameters.",
+   "userStory": "As a user, I want clear feedback after I do something.",
+   "icon": "",
+   "screens": [],
+   "flows": [],
+   "files": [
+    "components/ui/Toasts/toaster.tsx",
+    "components/ui/Toasts/toast.tsx",
+    "components/ui/Toasts/use-toast.ts",
+    "utils/helpers.ts",
+    "app/layout.tsx"
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "subscribe",
+   "name": "Subscribe to a plan",
+   "description": "What happens from clicking Subscribe until the subscription shows up on the account page.",
+   "trigger": "User clicks Subscribe on a plan card",
+   "screen": "pricing",
+   "outcome": "Subscription stored in Supabase and visible on /account",
+   "steps": [
+    {
+     "title": "User clicks Subscribe",
+     "description": "The pricing card's button calls `handleStripeCheckout(price)`.",
+     "file": "components/ui/Pricing/Pricing.tsx",
+     "symbol": "handleStripeCheckout",
+     "lane": "user",
+     "data": ""
+    },
+    {
+     "title": "Server action starts checkout",
+     "description": "`checkoutWithStripe` runs on the server: it reads the logged-in user from the session cookie.",
+     "file": "utils/stripe/server.ts",
+     "symbol": "checkoutWithStripe",
+     "lane": "server",
+     "data": "price.id, current path"
+    },
+    {
+     "title": "Find or create Stripe customer",
+     "description": "Looks up the user's Stripe customer id in the `customers` table; creates one in Stripe and saves it if missing.",
+     "file": "utils/supabase/admin.ts",
+     "symbol": "createOrRetrieveCustomer",
+     "lane": "data",
+     "data": ""
+    },
+    {
+     "title": "Stripe creates a Checkout session",
+     "description": "Stripe returns a session id for a hosted payment page (with trial days if configured).",
+     "file": "utils/stripe/config.ts",
+     "symbol": "",
+     "lane": "external",
+     "data": ""
+    },
+    {
+     "title": "Browser goes to Stripe",
+     "description": "Stripe.js is loaded and `redirectToCheckout` sends the user to Stripe's payment page.",
+     "file": "utils/stripe/client.ts",
+     "symbol": "getStripe",
+     "lane": "state",
+     "data": ""
+    },
+    {
+     "title": "Stripe notifies the webhook",
+     "description": "After payment Stripe POSTs `checkout.session.completed` and `customer.subscription.created` to /api/webhooks.",
+     "file": "app/api/webhooks/route.ts",
+     "symbol": "POST",
+     "lane": "external",
+     "data": ""
+    },
+    {
+     "title": "Subscription saved",
+     "description": "`manageSubscriptionStatusChange` fetches the subscription from Stripe and upserts it into the `subscriptions` table.",
+     "file": "utils/supabase/admin.ts",
+     "symbol": "manageSubscriptionStatusChange",
+     "lane": "data",
+     "data": "status, price_id, period dates"
+    },
+    {
+     "title": "Account page shows the plan",
+     "description": "On /account, `getSubscription` reads the active subscription and Your Plan displays it.",
+     "file": "utils/supabase/queries.ts",
+     "symbol": "getSubscription",
+     "lane": "data",
+     "data": ""
+    }
+   ],
+   "features": [
+    "checkout"
+   ]
+  },
+  {
+   "id": "password-signin",
+   "name": "Sign in with a password",
+   "description": "The default login path and the pattern every auth form follows.",
+   "trigger": "User submits email + password",
+   "screen": "signin",
+   "outcome": "Session cookie set; user lands on the home page with a success toast",
+   "steps": [
+    {
+     "title": "Form submitted",
+     "description": "PasswordSignIn calls `handleRequest(e, signInWithPassword, router)`.",
+     "file": "components/ui/AuthForms/PasswordSignIn.tsx",
+     "symbol": "",
+     "lane": "user",
+     "data": ""
+    },
+    {
+     "title": "Form data handed to the server",
+     "description": "`handleRequest` collects the FormData and awaits the server action.",
+     "file": "utils/auth-helpers/client.ts",
+     "symbol": "handleRequest",
+     "lane": "state",
+     "data": ""
+    },
+    {
+     "title": "Supabase checks the password",
+     "description": "`signInWithPassword` calls Supabase Auth; on success the session is written to cookies via the server client.",
+     "file": "utils/auth-helpers/server.ts",
+     "symbol": "signInWithPassword",
+     "lane": "server",
+     "data": "email, password"
+    },
+    {
+     "title": "Cookie-aware Supabase client",
+     "description": "The server client reads and writes the auth cookies through next/headers.",
+     "file": "utils/supabase/server.ts",
+     "symbol": "createClient",
+     "lane": "server",
+     "data": ""
+    },
+    {
+     "title": "Redirect with a toast message",
+     "description": "The action returns a URL like `/?status=Success!…`, built by `getStatusRedirect`.",
+     "file": "utils/helpers.ts",
+     "symbol": "getStatusRedirect",
+     "lane": "shared",
+     "data": ""
+    },
+    {
+     "title": "Toast appears",
+     "description": "The Toaster sees the status params in the URL, shows the message and removes the params.",
+     "file": "components/ui/Toasts/toaster.tsx",
+     "symbol": "",
+     "lane": "ui",
+     "data": ""
+    }
+   ],
+   "features": [
+    "auth"
+   ]
+  },
+  {
+   "id": "oauth",
+   "name": "Sign in with GitHub",
+   "description": "Third-party login through Supabase's OAuth support.",
+   "trigger": "User clicks 'Sign in with GitHub'",
+   "screen": "signin",
+   "outcome": "User signed in and sent to /account",
+   "steps": [
+    {
+     "title": "Button clicked",
+     "description": "The OAuth form submits the provider name.",
+     "file": "components/ui/AuthForms/OauthSignIn.tsx",
+     "symbol": "",
+     "lane": "user",
+     "data": ""
+    },
+    {
+     "title": "Start OAuth in the browser",
+     "description": "`signInWithOAuth` asks Supabase to redirect to GitHub, returning to /auth/callback.",
+     "file": "utils/auth-helpers/client.ts",
+     "symbol": "signInWithOAuth",
+     "lane": "state",
+     "data": ""
+    },
+    {
+     "title": "GitHub approves",
+     "description": "The user authorizes the app on GitHub; Supabase redirects back with a one-time code.",
+     "file": null,
+     "symbol": "",
+     "lane": "external",
+     "data": ""
+    },
+    {
+     "title": "Code exchanged for a session",
+     "description": "The callback route swaps the code for a session cookie and redirects to /account.",
+     "file": "app/auth/callback/route.ts",
+     "symbol": "GET",
+     "lane": "server",
+     "data": ""
+    },
+    {
+     "title": "New user row created",
+     "description": "On first sign-in a database trigger (`handle_new_user`) copies the auth user into the public `users` table.",
+     "file": "schema.sql",
+     "symbol": "",
+     "lane": "data",
+     "data": ""
+    }
+   ],
+   "features": [
+    "auth"
+   ]
+  },
+  {
+   "id": "stripe-sync",
+   "name": "Keep Stripe and the database in sync",
+   "description": "Products and prices are edited in Stripe, never in the app. This webhook flow copies every change into Supabase.",
+   "trigger": "A product, price or subscription changes in Stripe",
+   "screen": null,
+   "outcome": "Supabase tables mirror Stripe; the pricing page updates on next load",
+   "steps": [
+    {
+     "title": "Stripe sends an event",
+     "description": "e.g. `product.updated` or `price.created`, POSTed to /api/webhooks.",
+     "file": null,
+     "symbol": "",
+     "lane": "external",
+     "data": ""
+    },
+    {
+     "title": "Signature verified",
+     "description": "The route rejects anything not signed with `STRIPE_WEBHOOK_SECRET`.",
+     "file": "app/api/webhooks/route.ts",
+     "symbol": "POST",
+     "lane": "server",
+     "data": ""
+    },
+    {
+     "title": "Row upserted with admin rights",
+     "description": "`upsertProductRecord` / `upsertPriceRecord` write with the service-role key, bypassing row-level security.",
+     "file": "utils/supabase/admin.ts",
+     "symbol": "upsertPriceRecord",
+     "lane": "data",
+     "data": ""
+    },
+    {
+     "title": "Tables updated",
+     "description": "`products` and `prices` now match Stripe.",
+     "file": "schema.sql",
+     "symbol": "",
+     "lane": "data",
+     "data": ""
+    },
+    {
+     "title": "Pricing page reads the new data",
+     "description": "`getProducts` returns active products with prices on the next visit.",
+     "file": "utils/supabase/queries.ts",
+     "symbol": "getProducts",
+     "lane": "data",
+     "data": ""
+    }
+   ],
+   "features": [
+    "pricing"
+   ]
+  },
+  {
+   "id": "billing-portal",
+   "name": "Manage billing",
+   "description": "Changing payment method, switching plans or cancelling, all handled by Stripe's hosted portal.",
+   "trigger": "User clicks 'Open customer portal'",
+   "screen": "account",
+   "outcome": "User is on Stripe's portal; changes come back via webhook",
+   "steps": [
+    {
+     "title": "Button clicked",
+     "description": "CustomerPortalForm calls the `createStripePortal` server action.",
+     "file": "components/ui/AccountForms/CustomerPortalForm.tsx",
+     "symbol": "",
+     "lane": "user",
+     "data": ""
+    },
+    {
+     "title": "Portal session created",
+     "description": "Finds the Stripe customer and asks Stripe for a billing-portal URL that returns to /account.",
+     "file": "utils/stripe/server.ts",
+     "symbol": "createStripePortal",
+     "lane": "server",
+     "data": ""
+    },
+    {
+     "title": "User manages billing on Stripe",
+     "description": "Stripe hosts the portal; any change triggers `customer.subscription.updated`.",
+     "file": null,
+     "symbol": "",
+     "lane": "external",
+     "data": ""
+    },
+    {
+     "title": "Webhook stores the change",
+     "description": "The same sync path updates the `subscriptions` row.",
+     "file": "app/api/webhooks/route.ts",
+     "symbol": "",
+     "lane": "server",
+     "data": ""
+    }
+   ],
+   "features": [
+    "billing"
+   ]
+  }
+ ],
+ "lifecycle": [
+  {
+   "id": "configuration-is-loaded",
+   "title": "Configuration is loaded",
+   "description": "Environment variables supply the Supabase URL and keys and the Stripe keys. Public ones (NEXT_PUBLIC_*) are bundled into the browser; secret ones stay on the server.",
+   "detail": "",
+   "phase": "Setup",
+   "files": [
+    ".env.local.example",
+    "utils/stripe/config.ts",
+    "utils/supabase/server.ts"
+   ]
+  },
+  {
+   "id": "database-is-created",
+   "title": "Database is created",
+   "description": "schema.sql (or the Supabase migration) creates the tables, security policies and the trigger that copies new auth users into `users`.",
+   "detail": "",
+   "phase": "Setup",
+   "files": [
+    "schema.sql",
+    "supabase/migrations/20230530034630_init.sql",
+    "types_db.ts"
+   ]
+  },
+  {
+   "id": "middleware-refreshes-the-session",
+   "title": "Middleware refreshes the session",
+   "description": "Before any page renders, middleware refreshes the Supabase auth cookie if it has expired.",
+   "detail": "",
+   "phase": "Every request",
+   "files": [
+    "middleware.ts",
+    "utils/supabase/middleware.ts"
+   ]
+  },
+  {
+   "id": "the-root-layout-renders",
+   "title": "The root layout renders",
+   "description": "Navbar (which checks who is signed in), the page in the middle, the footer, and the Toaster.",
+   "detail": "",
+   "phase": "Every request",
+   "files": [
+    "app/layout.tsx",
+    "components/ui/Navbar/Navbar.tsx",
+    "components/ui/Footer/Footer.tsx",
+    "styles/main.css"
+   ]
+  },
+  {
+   "id": "the-page-fetches-its-data-on-the-server",
+   "title": "The page fetches its data on the server",
+   "description": "Server Components call the cached queries in queries.ts with a cookie-aware Supabase client, so HTML arrives filled in and respects row-level security.",
+   "detail": "",
+   "phase": "Every request",
+   "files": [
+    "app/page.tsx",
+    "app/account/page.tsx",
+    "utils/supabase/queries.ts",
+    "utils/supabase/server.ts"
+   ]
+  },
+  {
+   "id": "interactive-parts-wake-up",
+   "title": "Interactive parts wake up",
+   "description": "Client Components (pricing toggle, forms, toasts) hydrate and become clickable.",
+   "detail": "",
+   "phase": "In the browser",
+   "files": [
+    "components/ui/Pricing/Pricing.tsx",
+    "components/ui/Toasts/toaster.tsx"
+   ]
+  },
+  {
+   "id": "user-actions-call-server-actions",
+   "title": "User actions call server actions",
+   "description": "Forms call `'use server'` functions through handleRequest. They do the work and reply with a redirect URL carrying a toast message.",
+   "detail": "",
+   "phase": "In the browser",
+   "files": [
+    "utils/auth-helpers/client.ts",
+    "utils/auth-helpers/server.ts",
+    "utils/stripe/server.ts",
+    "utils/helpers.ts"
+   ]
+  },
+  {
+   "id": "stripe-handles-money",
+   "title": "Stripe handles money",
+   "description": "Checkout and the billing portal are hosted by Stripe. The app never sees card details.",
+   "detail": "",
+   "phase": "Outside the app",
+   "files": [
+    "utils/stripe/client.ts",
+    "utils/stripe/server.ts"
+   ]
+  },
+  {
+   "id": "webhooks-write-results-back",
+   "title": "Webhooks write results back",
+   "description": "Stripe calls /api/webhooks; admin helpers upsert products, prices and subscriptions into Supabase.",
+   "detail": "",
+   "phase": "Outside the app",
+   "files": [
+    "app/api/webhooks/route.ts",
+    "utils/supabase/admin.ts"
+   ]
+  },
+  {
+   "id": "build-and-deploy",
+   "title": "Build and deploy",
+   "description": "`next build` compiles the app; it's designed for one-click deploy on Vercel with the Supabase and Stripe integrations.",
+   "detail": "",
+   "phase": "Ship it",
+   "files": [
+    "package.json",
+    "README.md",
+    "tailwind.config.js",
+    "tsconfig.json"
+   ]
+  }
+ ],
+ "dataModels": [
+  {
+   "id": "users",
+   "name": "users",
+   "description": "One row per signed-up person, created automatically by a trigger when they register.",
+   "file": "schema.sql",
+   "fields": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "note": "Same id as the Supabase auth user"
+    },
+    {
+     "name": "full_name",
+     "type": "text"
+    },
+    {
+     "name": "avatar_url",
+     "type": "text"
+    },
+    {
+     "name": "billing_address",
+     "type": "jsonb",
+     "note": "Copied from Stripe"
+    },
+    {
+     "name": "payment_method",
+     "type": "jsonb",
+     "note": "Copied from Stripe"
+    }
+   ],
+   "relations": [
+    {
+     "to": "customers",
+     "label": "has one"
+    },
+    {
+     "to": "subscriptions",
+     "label": "has many"
+    }
+   ],
+   "usedBy": [
+    "utils/supabase/queries.ts",
+    "utils/auth-helpers/server.ts",
+    "utils/supabase/admin.ts"
+   ]
+  },
+  {
+   "id": "customers",
+   "name": "customers",
+   "description": "Private link between a user and their Stripe customer id. No client can read it.",
+   "file": "schema.sql",
+   "fields": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "note": "References users.id"
+    },
+    {
+     "name": "stripe_customer_id",
+     "type": "text"
+    }
+   ],
+   "relations": [
+    {
+     "to": "users",
+     "label": "belongs to"
+    }
+   ],
+   "usedBy": [
+    "utils/supabase/admin.ts"
+   ]
+  },
+  {
+   "id": "products",
+   "name": "products",
+   "description": "Mirror of Stripe products (the plans). Public read-only.",
+   "file": "schema.sql",
+   "fields": [
+    {
+     "name": "id",
+     "type": "text",
+     "note": "Stripe product id"
+    },
+    {
+     "name": "active",
+     "type": "boolean"
+    },
+    {
+     "name": "name",
+     "type": "text"
+    },
+    {
+     "name": "description",
+     "type": "text"
+    },
+    {
+     "name": "metadata",
+     "type": "jsonb",
+     "note": "metadata.index orders the cards"
+    }
+   ],
+   "relations": [
+    {
+     "to": "prices",
+     "label": "has many"
+    }
+   ],
+   "usedBy": [
+    "utils/supabase/queries.ts",
+    "utils/supabase/admin.ts"
+   ]
+  },
+  {
+   "id": "prices",
+   "name": "prices",
+   "description": "Mirror of Stripe prices — amount, currency and billing interval for each product.",
+   "file": "schema.sql",
+   "fields": [
+    {
+     "name": "id",
+     "type": "text",
+     "note": "Stripe price id"
+    },
+    {
+     "name": "product_id",
+     "type": "text"
+    },
+    {
+     "name": "unit_amount",
+     "type": "bigint",
+     "note": "In the smallest currency unit (cents)"
+    },
+    {
+     "name": "currency",
+     "type": "text"
+    },
+    {
+     "name": "type",
+     "type": "pricing_type",
+     "note": "one_time or recurring"
+    },
+    {
+     "name": "interval",
+     "type": "pricing_plan_interval",
+     "note": "day / week / month / year"
+    },
+    {
+     "name": "trial_period_days",
+     "type": "integer"
+    }
+   ],
+   "relations": [
+    {
+     "to": "products",
+     "label": "belongs to"
+    }
+   ],
+   "usedBy": [
+    "utils/supabase/queries.ts",
+    "utils/supabase/admin.ts",
+    "components/ui/Pricing/Pricing.tsx"
+   ]
+  },
+  {
+   "id": "subscriptions",
+   "name": "subscriptions",
+   "description": "Each user's subscriptions, kept in sync from Stripe. Users can only read their own.",
+   "file": "schema.sql",
+   "fields": [
+    {
+     "name": "id",
+     "type": "text",
+     "note": "Stripe subscription id"
+    },
+    {
+     "name": "user_id",
+     "type": "uuid"
+    },
+    {
+     "name": "status",
+     "type": "subscription_status",
+     "note": "trialing, active, canceled, past_due…"
+    },
+    {
+     "name": "price_id",
+     "type": "text"
+    },
+    {
+     "name": "cancel_at_period_end",
+     "type": "boolean"
+    },
+    {
+     "name": "current_period_end",
+     "type": "timestamptz"
+    }
+   ],
+   "relations": [
+    {
+     "to": "users",
+     "label": "belongs to"
+    },
+    {
+     "to": "prices",
+     "label": "is for"
+    }
+   ],
+   "usedBy": [
+    "utils/supabase/queries.ts",
+    "utils/supabase/admin.ts",
+    "components/ui/AccountForms/CustomerPortalForm.tsx"
+   ]
+  }
+ ],
+ "env": [
+  {
+   "name": "NEXT_PUBLIC_SITE_URL",
+   "purpose": "Production URL, used to build redirect links",
+   "files": [
+    ".env.local.example",
+    "utils/helpers.ts"
+   ],
+   "public": true
+  },
+  {
+   "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+   "purpose": "Stripe key used by Stripe.js in the browser",
+   "files": [
+    ".env.local.example",
+    "utils/stripe/client.ts"
+   ],
+   "public": true
+  },
+  {
+   "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_LIVE",
+   "purpose": "Live-mode publishable key (takes priority when set)",
+   "files": [
+    "utils/stripe/client.ts"
+   ],
+   "public": true
+  },
+  {
+   "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+   "purpose": "Public Supabase key; safe in the browser because row-level security limits what it can do",
+   "files": [
+    ".env.local.example",
+    "utils/supabase/client.ts",
+    "utils/supabase/middleware.ts",
+    "utils/supabase/server.ts"
+   ],
+   "public": true
+  },
+  {
+   "name": "NEXT_PUBLIC_SUPABASE_URL",
+   "purpose": "Address of the Supabase project",
+   "files": [
+    ".env.local.example",
+    "utils/supabase/admin.ts",
+    "utils/supabase/client.ts",
+    "utils/supabase/middleware.ts",
+    "utils/supabase/server.ts"
+   ],
+   "public": true
+  },
+  {
+   "name": "NEXT_PUBLIC_VERCEL_URL",
+   "purpose": "Set by Vercel on preview deployments; fallback for redirect links",
+   "files": [
+    "utils/helpers.ts"
+   ],
+   "public": true
+  },
+  {
+   "name": "STRIPE_SECRET_KEY",
+   "purpose": "Server-side Stripe key for creating sessions",
+   "files": [
+    ".env.local.example",
+    "utils/stripe/config.ts"
+   ],
+   "public": false
+  },
+  {
+   "name": "STRIPE_SECRET_KEY_LIVE",
+   "purpose": "Live-mode secret key (takes priority when set)",
+   "files": [
+    "utils/stripe/config.ts"
+   ],
+   "public": false
+  },
+  {
+   "name": "STRIPE_WEBHOOK_SECRET",
+   "purpose": "Verifies that webhook calls really come from Stripe",
+   "files": [
+    ".env.local.example",
+    "app/api/webhooks/route.ts"
+   ],
+   "public": false
+  },
+  {
+   "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID",
+   "purpose": "",
+   "files": [
+    ".env.example"
+   ],
+   "public": false
+  },
+  {
+   "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI",
+   "purpose": "",
+   "files": [
+    ".env.example"
+   ],
+   "public": false
+  },
+  {
+   "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET",
+   "purpose": "",
+   "files": [
+    ".env.example"
+   ],
+   "public": false
+  },
+  {
+   "name": "SUPABASE_SERVICE_ROLE_KEY",
+   "purpose": "Admin key that bypasses row-level security — used only by webhook sync",
+   "files": [
+    ".env.local.example",
+    "utils/supabase/admin.ts"
+   ],
+   "public": false
+  }
+ ],
+ "routes": [
+  {
+   "path": "/account",
+   "type": "page",
+   "methods": [],
+   "source": "filesystem",
+   "file": "app/account/page.tsx"
+  },
+  {
+   "path": "/api/webhooks",
+   "type": "api",
+   "methods": [
+    "POST"
+   ],
+   "source": "filesystem",
+   "file": "app/api/webhooks/route.ts"
+  },
+  {
+   "path": "/auth/callback",
+   "type": "api",
+   "methods": [
+    "GET"
+   ],
+   "source": "filesystem",
+   "file": "app/auth/callback/route.ts"
+  },
+  {
+   "path": "/auth/reset_password",
+   "type": "api",
+   "methods": [
+    "GET"
+   ],
+   "source": "filesystem",
+   "file": "app/auth/reset_password/route.ts"
+  },
+  {
+   "path": "/",
+   "type": "page",
+   "methods": [],
+   "source": "filesystem",
+   "file": "app/page.tsx"
+  },
+  {
+   "path": "/signin/:id",
+   "type": "page",
+   "methods": [],
+   "source": "filesystem",
+   "file": "app/signin/[id]/page.tsx"
+  },
+  {
+   "path": "/signin",
+   "type": "page",
+   "methods": [],
+   "source": "filesystem",
+   "file": "app/signin/page.tsx"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Server Component",
+   "definition": "A React component that runs only on the server. It can query the database directly and sends finished HTML to the browser. Pages like `app/page.tsx` are Server Components."
+  },
+  {
+   "term": "Client Component",
+   "definition": "A component marked `'use client'` that runs in the browser so it can handle clicks and state — e.g. the Pricing table."
+  },
+  {
+   "term": "Server action",
+   "definition": "A function marked `'use server'` that the browser can call like a normal function; it runs on the server. Used here instead of a REST API for sign-in, checkout and profile updates."
+  },
+  {
+   "term": "Webhook",
+   "definition": "A URL another service calls when something happens. Stripe calls `/api/webhooks` whenever products, prices or subscriptions change."
+  },
+  {
+   "term": "Row-level security (RLS)",
+   "definition": "Postgres rules that decide which rows each user may read or write. Here, users can only see their own subscription."
+  },
+  {
+   "term": "Service-role key",
+   "definition": "A Supabase admin key that ignores row-level security. Only `utils/supabase/admin.ts` uses it, and only on the server."
+  },
+  {
+   "term": "Stripe Checkout",
+   "definition": "Stripe's hosted payment page. The app creates a session and redirects there, so card data never touches the app."
+  },
+  {
+   "term": "Billing portal",
+   "definition": "Stripe-hosted page where customers update payment methods, switch plans or cancel."
+  },
+  {
+   "term": "Middleware",
+   "definition": "Code that runs before every matching request. Here it refreshes the login session cookie."
+  },
+  {
+   "term": "Toast",
+   "definition": "A small pop-up message. This app passes toast text through URL parameters after redirects."
+  }
+ ],
+ "tour": [
+  {
+   "title": "What this app is",
+   "narration": "A subscription SaaS starter: people pick a plan, pay through Stripe, and manage their account. Supabase stores users and a synced copy of billing data.",
+   "target": {
+    "view": "overview"
+   }
+  },
+  {
+   "title": "The pricing page",
+   "narration": "The home page. The server loads products and prices from Supabase, and the Pricing component draws the cards. Hover any part to see its files.",
+   "target": {
+    "view": "screens",
+    "id": "pricing"
+   }
+  },
+  {
+   "title": "Paying for a plan",
+   "narration": "Press play: the click goes to a server action, Stripe creates a checkout page, and a webhook later saves the subscription.",
+   "target": {
+    "view": "flows",
+    "id": "subscribe"
+   }
+  },
+  {
+   "title": "Why the database matches Stripe",
+   "narration": "Stripe is the source of truth. This one webhook route mirrors every change, so pages never have to call Stripe to render.",
+   "target": {
+    "view": "files",
+    "id": "app/api/webhooks/route.ts"
+   }
+  },
+  {
+   "title": "Signing in",
+   "narration": "Every auth form follows the same pattern: form → handleRequest → server action → redirect with a toast.",
+   "target": {
+    "view": "flows",
+    "id": "password-signin"
+   }
+  },
+  {
+   "title": "The account page",
+   "narration": "Signed-in users see their plan and open Stripe's portal to change it, plus edit their name and email.",
+   "target": {
+    "view": "screens",
+    "id": "account"
+   }
+  },
+  {
+   "title": "What's stored",
+   "narration": "Five tables: users and customers for identity, products and prices mirrored from Stripe, and subscriptions.",
+   "target": {
+    "view": "data"
+   }
+  },
+  {
+   "title": "The full cycle",
+   "narration": "From config and database setup, through each request, to Stripe and back via webhooks, to deployment.",
+   "target": {
+    "view": "lifecycle"
+   }
+  }
+ ],
+ "coverage": {
+  "files": 71,
+  "documented": 71,
+  "documentedPct": 100.0,
+  "linked": 53,
+  "linkedPct": 74.6
+ }
+}
